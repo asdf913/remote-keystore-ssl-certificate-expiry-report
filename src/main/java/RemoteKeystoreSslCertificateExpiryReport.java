@@ -1,0 +1,324 @@
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Member;
+import java.lang.reflect.Proxy;
+import java.nio.file.Files;
+import java.security.KeyStore;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
+import java.util.Collection;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Objects;
+import java.util.function.Predicate;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import org.apache.commons.collections4.EnumerationUtils;
+import org.apache.commons.collections4.IterableUtils;
+import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.function.FailableConsumer;
+import org.apache.commons.lang3.function.FailableFunction;
+import org.apache.commons.lang3.math.NumberUtils;
+import org.apache.commons.lang3.reflect.FieldUtils;
+import org.apache.commons.lang3.tuple.Pair;
+import org.apache.sshd.client.ClientAuthenticationManager;
+import org.apache.sshd.client.SshClient;
+import org.apache.sshd.client.future.AuthFuture;
+import org.apache.sshd.client.future.ConnectFuture;
+import org.apache.sshd.client.session.ClientSession;
+import org.apache.sshd.common.future.VerifiableFuture;
+import org.apache.sshd.sftp.client.SftpClientFactory;
+import org.apache.sshd.sftp.client.fs.SftpFileSystem;
+
+import io.github.toolfactory.narcissus.Narcissus;
+
+public class RemoteKeystoreSslCertificateExpiryReport {
+
+	public static void main(final String[] args)
+			throws IOException, KeyStoreException, NoSuchAlgorithmException, CertificateException {
+		//
+		final Map<String, String> map = toMap(args);
+		//
+		final String host = MapUtils.getObject(map, "host");
+		//
+		final int port = NumberUtils.toInt(MapUtils.getObject(map, "port"), 22);
+		//
+		final String user = MapUtils.getObject(map, "user");
+		//
+		final String password = MapUtils.getObject(map, "password");
+		//
+		final String path = MapUtils.getObject(map, "path");
+		//
+		final String storePass = MapUtils.getObject(map, "storePass");
+		//
+		System.out.println("host     =" + host);
+		//
+		System.out.println("port     =" + port);
+		//
+		System.out.println("user     =" + user);
+		//
+		System.out.println("password =" + mask(password, '*'));
+		//
+		System.out.println("path     =" + path);
+		//
+		System.out.println("storePass=" + mask(storePass, '*'));
+		//
+		try (final SshClient sshClient = SshClient.setUpDefaultClient()) {
+			//
+			if (sshClient != null) {
+				//
+				sshClient.start();
+				//
+			} // if
+				//
+			final ConnectFuture connectFuture = verify(sshClient != null ? sshClient.connect(user, host, port) : null);
+			//
+			try (final ClientSession clientSession = connectFuture != null ? connectFuture.getClientSession() : null) {
+				//
+				testAndAccept(Objects::nonNull, password, x -> addPasswordIdentity(clientSession, x));
+				//
+				try (final SftpFileSystem sftpFileSystem = isSuccess(verify(auth(clientSession)))
+						? createSftpFileSystem(SftpClientFactory.instance(), clientSession)
+						: null) {
+					//
+					try (final InputStream is = testAndApply(Objects::nonNull,
+							testAndApply(Objects::nonNull, path,
+									x -> sftpFileSystem != null ? sftpFileSystem.getPath(x) : null, null),
+							Files::newInputStream, null)) {
+						//
+						final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
+						//
+						if (keyStore != null && is != null) {
+							//
+							keyStore.load(is, storePass != null ? storePass.toCharArray() : null);
+							//
+						} // if
+							//
+						final Iterable<String> aliases = EnumerationUtils
+								.toList(keyStore != null ? keyStore.aliases() : null);
+						//
+						String alias = null;
+						//
+						X509Certificate x509Certificate = null;
+						//
+						Date notAfter, date = null;
+						//
+						for (int i = 0; keyStore != null && i < IterableUtils.size(aliases); i++) {
+							//
+							if ((x509Certificate = cast(X509Certificate.class,
+									keyStore.getCertificate(alias = IterableUtils.get(aliases, i)))) == null
+									|| (notAfter = x509Certificate.getNotAfter()) == null || ObjectUtils
+											.compare(notAfter, date = ObjectUtils.getIfNull(date, Date::new)) > 0) {
+								//
+								continue;
+								//
+							} // if
+								//
+							System.out.println(alias + " " + notAfter);
+							//
+						} // for
+							//
+					} // try
+						//
+				} // try
+					//
+			} // try
+				//
+		} // try
+			//
+	}
+
+	private static <T> T cast(final Class<T> clz, final Object instance) {
+		return clz != null && clz.isInstance(instance) ? clz.cast(instance) : null;
+	}
+
+	private static String mask(final String instance, final char mask) {
+		//
+		final StringBuilder sb = testAndApply(Objects::nonNull, instance, StringBuilder::new, null);
+		//
+		final int length = StringUtils.length(sb);
+		//
+		if (length == 1) {
+			//
+			return Character.toString(mask);
+			//
+		} else if (length == 2) {
+			//
+			return StringUtils.repeat(mask, length);
+			//
+		} // if
+			//
+		for (int i = 1; sb != null && i < length - 1; i++) {
+			//
+			sb.setCharAt(i, mask);
+			//
+		} // for
+			//
+		return Objects.toString(sb);
+		//
+	}
+
+	private static void addPasswordIdentity(final ClientAuthenticationManager instance, final String password) {
+		if (instance != null) {
+			instance.addPasswordIdentity(password);
+		}
+	}
+
+	private static <T, E extends Exception> void testAndAccept(final Predicate<T> predicate, final T value,
+			final FailableConsumer<T, E> consumer) throws E {
+		if (test(predicate, value)) {
+			accept(consumer, value);
+		}
+	}
+
+	private static <T, E extends Exception> void accept(final FailableConsumer<T, E> instance, final T value) throws E {
+		if (instance != null) {
+			instance.accept(value);
+		}
+	}
+
+	private static SftpFileSystem createSftpFileSystem(final SftpClientFactory instnace, final ClientSession session)
+			throws IOException {
+		return instnace != null ? instnace.createSftpFileSystem(session) : null;
+	}
+
+	private static boolean isSuccess(final AuthFuture instance) {
+		return instance != null && instance.isSuccess();
+	}
+
+	private static <T> T verify(final VerifiableFuture<T> instnace) throws IOException {
+		return instnace != null ? instnace.verify() : null;
+	}
+
+	private static AuthFuture auth(final ClientSession instance) throws IOException {
+		return instance != null ? instance.auth() : null;
+	}
+
+	private static Map<String, String> toMap(final String... ss) {
+		//
+		Map<String, String> map = null;
+		//
+		Entry<String, String> entry = null;
+		//
+		for (int i = 0; i < length(ss); i++) {
+			//
+			if ((entry = toEntry(ArrayUtils.get(ss, i))) == null) {
+				//
+				continue;
+				//
+			} // if
+				//
+			put(map = ObjectUtils.getIfNull(map, LinkedHashMap::new), getKey(entry), getValue(entry));
+			//
+		} // for
+			//
+		return map;
+		//
+	}
+
+	private static <K, V> void put(final Map<K, V> instance, final K key, final V value) {
+		if (instance != null) {
+			instance.put(key, value);
+		}
+	}
+
+	private static <K> K getKey(final Entry<K, ?> instance) {
+		return instance != null ? instance.getKey() : null;
+	}
+
+	private static <V> V getValue(final Entry<?, V> instance) {
+		return instance != null ? instance.getValue() : null;
+	}
+
+	private static int length(final Object[] instance) {
+		return instance != null ? instance.length : 0;
+	}
+
+	private static Entry<String, String> toEntry(final String string) {
+		//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(string), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "value")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (string != null && field != null && Narcissus.getField(string, field) == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		if (Objects.equals(string, "=")) {
+			//
+			return Pair.of("", "");
+			//
+		} else if (string != null && string.length() == 2 && string.charAt(0) == '=') {
+			//
+			return Pair.of("", string.substring(1, string.length()));
+			//
+		} else if (string != null && string.length() == 2 && string.charAt(string.length() - 1) == '=') {
+			//
+			return Pair.of(string.substring(0, string.length() - 1), "");
+			//
+		} else if (string != null && string.indexOf('=') >= 0 && string.indexOf('=') == string.lastIndexOf('=')) {
+			//
+			return Pair.of(StringUtils.substringBefore(string, '='), StringUtils.substringAfter(string, '='));
+			//
+		} else if (string != null && string.length() > 2 && string.indexOf('=') != string.lastIndexOf('=')) {
+			//
+			return Pair.of(StringUtils.substring(string, 0, string.indexOf('=')),
+					StringUtils.substring(string, string.indexOf('=') + 1));
+			//
+		} // if
+			//
+		return null;
+		//
+	}
+
+	private static String getName(final Member instance) {
+		return instance != null ? instance.getName() : null;
+	}
+
+	private static <T, R, A> R collect(final Stream<T> instance, final Collector<? super T, A, R> collector) {
+		return instance != null && (collector != null || Proxy.isProxyClass(getClass(instance)))
+				? instance.collect(collector)
+				: null;
+	}
+
+	private static <T> Stream<T> filter(final Stream<T> instance, final Predicate<? super T> predicate) {
+		return instance != null ? instance.filter(predicate) : instance;
+	}
+
+	private static <T> Stream<T> stream(final Collection<T> instance) {
+		return instance != null ? instance.stream() : null;
+	}
+
+	private static <T, R, E extends Throwable> R testAndApply(final Predicate<T> predicate, final T value,
+			final FailableFunction<T, R, E> functionTrue, final FailableFunction<T, R, E> functionFalse) throws E {
+		return test(predicate, value) ? apply(functionTrue, value) : apply(functionFalse, value);
+	}
+
+	private static <T> boolean test(final Predicate<T> instance, final T value) {
+		return instance != null && instance.test(value);
+	}
+
+	private static <T, R, E extends Throwable> R apply(final FailableFunction<T, R, E> instance, final T value)
+			throws E {
+		return instance != null ? instance.apply(value) : null;
+	}
+
+	private static Class<?> getClass(final Object instance) {
+		return instance != null ? instance.getClass() : null;
+	}
+
+}
