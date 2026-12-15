@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
+import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.Collection;
@@ -123,10 +124,10 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						//
 						Date notAfter, date = null;
 						//
-						for (int i = 0; keyStore != null && i < IterableUtils.size(aliases); i++) {
+						for (int i = 0; i < IterableUtils.size(aliases); i++) {
 							//
 							if ((x509Certificate = cast(X509Certificate.class,
-									keyStore.getCertificate(alias = IterableUtils.get(aliases, i)))) == null
+									getCertificate(keyStore, alias = IterableUtils.get(aliases, i)))) == null
 									|| (notAfter = x509Certificate.getNotAfter()) == null || ObjectUtils
 											.compare(notAfter, date = ObjectUtils.getIfNull(date, Date::new)) > 0) {
 								//
@@ -146,6 +147,27 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static Certificate getCertificate(final KeyStore instance, final String alias) throws KeyStoreException {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "initialized")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null
+				|| (Objects.equals(field.getType(), Boolean.TYPE) && Narcissus.getBooleanField(instance, field))
+						? instance.getCertificate(alias)
+						: null;
+		//
 	}
 
 	private static void info(final Logger instance, final String format, final Object... arguments) {
