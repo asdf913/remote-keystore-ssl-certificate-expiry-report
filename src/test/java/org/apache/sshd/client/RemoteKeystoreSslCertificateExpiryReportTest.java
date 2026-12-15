@@ -1,11 +1,14 @@
 package org.apache.sshd.client;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
+import java.security.KeyStore;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -305,6 +308,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				} else if (Objects.equals(parameterType, X509Certificate.class)) {
 					//
 					add(collection, Narcissus.allocateInstance(Class.forName("sun.security.x509.X509CertImpl")));
+					//
+				} else if (Objects.equals(parameterType, InputStream.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(ByteArrayInputStream.class));
 					//
 				} else {
 					//

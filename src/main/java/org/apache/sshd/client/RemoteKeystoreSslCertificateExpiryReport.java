@@ -100,9 +100,9 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						//
 						final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 						//
-						if (keyStore != null && is != null) {
+						if (is != null) {
 							//
-							keyStore.load(is, storePass != null ? storePass.toCharArray() : null);
+							load(keyStore, is, storePass != null ? storePass.toCharArray() : null);
 							//
 						} // if
 							//
@@ -144,6 +144,29 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			} // try
 				//
 		} // try
+			//
+	}
+
+	private static void load(final KeyStore instance, final InputStream stream, final char[] password)
+			throws IOException, NoSuchAlgorithmException, CertificateException {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(y -> IterableUtils.size(y) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "keyStoreSpi")), Collectors.toList()),
+				y -> IterableUtils.get(y, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.load(stream, password);
+			//
+		} // if
 			//
 	}
 
