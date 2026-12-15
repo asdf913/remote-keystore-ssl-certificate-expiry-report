@@ -120,16 +120,14 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						//
 						String alias = null;
 						//
-						X509Certificate x509Certificate = null;
-						//
 						Date notAfter, date = null;
 						//
 						for (int i = 0; i < IterableUtils.size(aliases); i++) {
 							//
-							if ((x509Certificate = cast(X509Certificate.class,
-									getCertificate(keyStore, alias = IterableUtils.get(aliases, i)))) == null
-									|| (notAfter = x509Certificate.getNotAfter()) == null || ObjectUtils
-											.compare(notAfter, date = ObjectUtils.getIfNull(date, Date::new)) > 0) {
+							if ((notAfter = getNotAfter(cast(X509Certificate.class,
+									getCertificate(keyStore, alias = IterableUtils.get(aliases, i))))) == null
+									|| ObjectUtils.compare(notAfter,
+											date = ObjectUtils.getIfNull(date, Date::new)) > 0) {
 								//
 								continue;
 								//
@@ -147,6 +145,24 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static Date getNotAfter(final X509Certificate instance) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "info")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.getNotAfter() : null;
+		//
 	}
 
 	private static Certificate getCertificate(final KeyStore instance, final String alias) throws KeyStoreException {

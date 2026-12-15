@@ -6,6 +6,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
+import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -280,6 +281,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				} else if (Objects.equals(parameterType, Class.class)) {
 					//
 					add(collection, Class.class);
+					//
+				} else if (Objects.equals(parameterType, X509Certificate.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(Class.forName("sun.security.x509.X509CertImpl")));
 					//
 				} else {
 					//
