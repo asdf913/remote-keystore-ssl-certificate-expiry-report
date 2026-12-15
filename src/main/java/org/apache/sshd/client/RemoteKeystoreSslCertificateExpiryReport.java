@@ -78,12 +78,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		//
 		try (final SshClient sshClient = SshClient.setUpDefaultClient()) {
 			//
-			if (sshClient != null) {
-				//
-				sshClient.start();
-				//
-			} // if
-				//
+			start(sshClient);
+			//
 			final ConnectFuture connectFuture = verify(sshClient != null ? sshClient.connect(user, host, port) : null);
 			//
 			try (final ClientSession clientSession = connectFuture != null ? connectFuture.getClientSession() : null) {
@@ -139,6 +135,12 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static void start(final SshClient instance) {
+		if (instance != null) {
+			instance.start();
+		}
 	}
 
 	private static <T> T cast(final Class<T> clz, final Object instance) {
