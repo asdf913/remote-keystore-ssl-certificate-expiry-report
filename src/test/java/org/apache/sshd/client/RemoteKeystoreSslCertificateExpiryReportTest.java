@@ -27,6 +27,7 @@ import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.session.ClientSession;
+import org.apache.sshd.client.session.ClientSessionCreator;
 import org.apache.sshd.client.session.ClientSessionHolder;
 import org.apache.sshd.common.future.VerifiableFuture;
 import org.apache.sshd.sftp.client.SftpClientFactory;
@@ -138,6 +139,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 				return null;
 				//
+			} else if (proxy instanceof ClientSessionCreator && Objects.equals(name, "connect")) {
+				//
+				return null;
+				//
 			} // if
 				//
 			throw new Throwable(name);
@@ -170,6 +175,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		Class<?>[] parameterTypes = null;
 		//
+		Class<?> parameterType = null;
+		//
 		for (int i = 0; ms != null && i < ms.length; i++) {
 			//
 			if ((m = ArrayUtils.get(ms, i)) == null || m.isSynthetic()
@@ -183,9 +190,13 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			//
 			for (int j = 0; j < parameterTypes.length; j++) {
 				//
-				if (Objects.equals(ArrayUtils.get(parameterTypes, j), Character.TYPE)) {
+				if (Objects.equals(parameterType = ArrayUtils.get(parameterTypes, j), Character.TYPE)) {
 					//
 					add(collection, Character.valueOf(' '));
+					//
+				} else if (Objects.equals(parameterType, Integer.TYPE)) {
+					//
+					add(collection, Integer.valueOf(1));
 					//
 				} else {
 					//
@@ -250,6 +261,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				if (Objects.equals(parameterType = ArrayUtils.get(parameterTypes, j), Character.TYPE)) {
 					//
 					add(collection, Character.valueOf(' '));
+					//
+				} else if (Objects.equals(parameterType, Integer.TYPE)) {
+					//
+					add(collection, Integer.valueOf(1));
 					//
 				} else if (parameterType != null && parameterType.isInterface()) {
 					//
