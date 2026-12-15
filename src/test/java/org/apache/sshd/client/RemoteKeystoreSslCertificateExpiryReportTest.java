@@ -27,6 +27,7 @@ import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.session.ClientSession;
+import org.apache.sshd.client.session.ClientSessionHolder;
 import org.apache.sshd.common.future.VerifiableFuture;
 import org.apache.sshd.sftp.client.SftpClientFactory;
 import org.testng.Assert;
@@ -130,6 +131,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				return isSuccess;
 				//
 			} else if (proxy instanceof SftpClientFactory && Objects.equals(name, "createSftpFileSystem")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof ClientSessionHolder && Objects.equals(name, "getClientSession")) {
 				//
 				return null;
 				//

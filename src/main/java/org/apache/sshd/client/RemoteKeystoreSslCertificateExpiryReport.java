@@ -37,6 +37,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.future.ConnectFuture;
 import org.apache.sshd.client.session.ClientSession;
+import org.apache.sshd.client.session.ClientSessionHolder;
 import org.apache.sshd.common.future.VerifiableFuture;
 import org.apache.sshd.sftp.client.SftpClientFactory;
 import org.apache.sshd.sftp.client.fs.SftpFileSystem;
@@ -82,10 +83,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			start(sshClient);
 			//
-			final ConnectFuture connectFuture = verify(
-					sshClient != null && host != null ? sshClient.connect(user, host, port) : null);
-			//
-			try (final ClientSession clientSession = connectFuture != null ? connectFuture.getClientSession() : null) {
+			try (final ClientSession clientSession = getClientSession(
+					verify(sshClient != null && host != null ? sshClient.connect(user, host, port) : null))) {
 				//
 				testAndAccept(Objects::nonNull, password, x -> addPasswordIdentity(clientSession, x));
 				//
@@ -145,6 +144,10 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static ClientSession getClientSession(final ClientSessionHolder instnace) {
+		return instnace != null ? instnace.getClientSession() : null;
 	}
 
 	private static Date getNotAfter(final X509Certificate instance) {
