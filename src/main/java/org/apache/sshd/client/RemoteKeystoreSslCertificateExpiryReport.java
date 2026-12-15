@@ -39,10 +39,14 @@ import org.apache.sshd.client.session.ClientSession;
 import org.apache.sshd.common.future.VerifiableFuture;
 import org.apache.sshd.sftp.client.SftpClientFactory;
 import org.apache.sshd.sftp.client.fs.SftpFileSystem;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import io.github.toolfactory.narcissus.Narcissus;
 
 public class RemoteKeystoreSslCertificateExpiryReport {
+
+	private static final Logger LOG = LoggerFactory.getLogger(RemoteKeystoreSslCertificateExpiryReport.class);
 
 	public static void main(final String[] args)
 			throws IOException, KeyStoreException, NoSuchAlgorithmException, CertificateException {
@@ -61,17 +65,17 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		//
 		final String storePass = MapUtils.getObject(map, "storePass");
 		//
-		System.out.println("host     =" + host);
+		info(LOG, "host     ={}", host);
 		//
-		System.out.println("port     =" + port);
+		info(LOG, "port     ={}", port);
 		//
-		System.out.println("user     =" + user);
+		info(LOG, "user     ={}", user);
 		//
-		System.out.println("password =" + mask(password, '*'));
+		info(LOG, "password ={}", mask(password, '*'));
 		//
-		System.out.println("path     =" + path);
+		info(LOG, "path     ={}", path);
 		//
-		System.out.println("storePass=" + mask(storePass, '*'));
+		info(LOG, "storePass={}", mask(storePass, '*'));
 		//
 		try (final SshClient sshClient = SshClient.setUpDefaultClient()) {
 			//
@@ -120,7 +124,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 								//
 							} // if
 								//
-							System.out.println(alias + " " + notAfter);
+							info(LOG, "{}={}", alias, notAfter);
 							//
 						} // for
 							//
@@ -132,6 +136,12 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static void info(final Logger instance, final String format, final Object... arguments) {
+		if (instance != null) {
+			instance.info(format, arguments);
+		}
 	}
 
 	private static void start(final SshClient instance) {
