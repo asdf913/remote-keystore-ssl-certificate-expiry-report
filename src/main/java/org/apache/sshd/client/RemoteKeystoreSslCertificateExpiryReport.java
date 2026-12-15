@@ -81,7 +81,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			start(sshClient);
 			//
-			final ConnectFuture connectFuture = verify(sshClient != null ? sshClient.connect(user, host, port) : null);
+			final ConnectFuture connectFuture = verify(
+					sshClient != null && host != null ? sshClient.connect(user, host, port) : null);
 			//
 			try (final ClientSession clientSession = connectFuture != null ? connectFuture.getClientSession() : null) {
 				//
@@ -104,8 +105,17 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 							//
 						} // if
 							//
-						final Iterable<String> aliases = EnumerationUtils
-								.toList(keyStore != null ? keyStore.aliases() : null);
+						final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+								collect(filter(
+										stream(testAndApply(Objects::nonNull, getClass(keyStore),
+												FieldUtils::getAllFieldsList, null)),
+										f -> Objects.equals(getName(f), "initialized")), Collectors.toList()),
+								x -> IterableUtils.get(x, 0), null);
+						//
+						final Iterable<String> aliases = testAndApply(Objects::nonNull,
+								keyStore != null && (field == null || (Objects.equals(field.getType(), Boolean.TYPE)
+										&& Narcissus.getBooleanField(keyStore, field))) ? keyStore.aliases() : null,
+								EnumerationUtils::toList, null);
 						//
 						String alias = null;
 						//
@@ -145,9 +155,25 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 	}
 
 	private static void start(final SshClient instance) {
-		if (instance != null) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "state")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
 			instance.start();
-		}
+			//
+		} // if
+			//
 	}
 
 	private static <T> T cast(final Class<T> clz, final Object instance) {
@@ -156,6 +182,18 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 
 	private static String mask(final String instance, final char mask) {
 		//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "value")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field != null && instance != null && Narcissus.getField(instance, field) == null) {
+			//
+			return null;
+			//
+		} // if
+			//
 		final StringBuilder sb = testAndApply(Objects::nonNull, instance, StringBuilder::new, null);
 		//
 		final int length = StringUtils.length(sb);
@@ -176,8 +214,12 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // for
 			//
-		return Objects.toString(sb);
+		return toString(sb);
 		//
+	}
+
+	private static String toString(final Object instance) {
+		return instance != null ? instance.toString() : null;
 	}
 
 	private static void addPasswordIdentity(final ClientAuthenticationManager instance, final String password) {
