@@ -1,3 +1,5 @@
+package org.apache.sshd.client;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
@@ -12,6 +14,7 @@ import java.security.cert.X509Certificate;
 import java.util.Collection;
 import java.util.Date;
 import java.util.LinkedHashMap;
+
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
