@@ -55,6 +55,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 
 	private static final Logger LOG = LoggerFactory.getLogger(RemoteKeystoreSslCertificateExpiryReport.class);
 
+	private static final String VALUE = "value";
+
 	public static void main(final String[] args)
 			throws IOException, KeyStoreException, NoSuchAlgorithmException, CertificateException {
 		//
@@ -190,7 +192,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		final Field field = testAndApply(y -> IterableUtils.size(y) == 1,
 				collect(filter(
 						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
-						f -> Objects.equals(getName(f), "value")), Collectors.toList()),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
 				y -> IterableUtils.get(y, 0), null);
 		//
 		return field == null || Narcissus.getField(instance, field) != null ? instance.toCharArray() : null;
@@ -327,7 +329,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(
 						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
-						f -> Objects.equals(getName(f), "value")), Collectors.toList()),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
 		if (field != null && instance != null && Narcissus.getField(instance, field) == null) {
@@ -445,7 +447,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(
 						stream(testAndApply(Objects::nonNull, getClass(string), FieldUtils::getAllFieldsList, null)),
-						f -> Objects.equals(getName(f), "value")), Collectors.toList()),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
 		if (string != null && field != null && Narcissus.getField(string, field) == null) {
