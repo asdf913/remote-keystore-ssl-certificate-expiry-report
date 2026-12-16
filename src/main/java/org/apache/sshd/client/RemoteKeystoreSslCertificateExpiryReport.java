@@ -1,5 +1,6 @@
 package org.apache.sshd.client;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
@@ -26,6 +27,7 @@ import java.util.stream.Stream;
 import org.apache.commons.collections4.EnumerationUtils;
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -93,16 +95,34 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						? createSftpFileSystem(SftpClientFactory.instance(), clientSession)
 						: null) {
 					//
+					byte[] bs = null;
+					//
+					char[] storepass = storePass != null ? storePass.toCharArray() : null;
+					//
 					try (final InputStream is = testAndApply(Objects::nonNull,
 							testAndApply(Objects::nonNull, path,
 									x -> sftpFileSystem != null ? sftpFileSystem.getPath(x) : null, null),
 							Files::newInputStream, null)) {
 						//
+						bs = testAndApply(Objects::nonNull, is, IOUtils::toByteArray, null);
+						//
+					} // try
+						//
+					if (!isValidKeyStore(bs, storepass)) {
+						//
+						info(LOG, "{} is not a valid keystore", path);
+						//
+						return;
+						//
+					} // if
+						//
+					try (final InputStream is = testAndApply(Objects::nonNull, bs, ByteArrayInputStream::new, null)) {
+						//
 						final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 						//
 						if (is != null) {
 							//
-							load(keyStore, is, storePass != null ? storePass.toCharArray() : null);
+							load(keyStore, is, storepass);
 							//
 						} // if
 							//
@@ -143,6 +163,24 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 					//
 			} // try
 				//
+		} // try
+			//
+	}
+
+	private static boolean isValidKeyStore(final byte[] bs, final char[] password) {
+		//
+		try (final InputStream is = testAndApply(Objects::nonNull, bs, ByteArrayInputStream::new, null)) {
+			//
+			final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
+			//
+			load(keyStore, is, password);
+			//
+			return true;
+			//
+		} catch (final Exception e) {
+			//
+			return false;
+			//
 		} // try
 			//
 	}
