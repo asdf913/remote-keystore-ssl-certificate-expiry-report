@@ -146,9 +146,9 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 								x -> loadKeyPairs(PuttyKeyUtils.DEFAULT_INSTANCE, null, toPath(x), null), null),
 						x -> new ArrayList<>(x).get(0), null);
 				//
-				if (clientSession != null && keyPair != null) {
+				if (keyPair != null) {
 					//
-					clientSession.addPublicKeyIdentity(keyPair);
+					addPublicKeyIdentity(clientSession, keyPair);
 					//
 				} // if
 					//
@@ -249,6 +249,12 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static void addPublicKeyIdentity(final ClientAuthenticationManager instance, final KeyPair key) {
+		if (instance != null) {
+			instance.addPublicKeyIdentity(key);
+		}
 	}
 
 	private static Collection<KeyPair> loadKeyPairs(final KeyPairResourceLoader instance, final SessionContext session,
