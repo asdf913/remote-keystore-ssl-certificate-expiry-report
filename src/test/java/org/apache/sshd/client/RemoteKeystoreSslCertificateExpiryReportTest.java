@@ -8,6 +8,8 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,7 +47,7 @@ import io.github.toolfactory.narcissus.Narcissus;
 class RemoteKeystoreSslCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_CLASS, METHOD_TO_STRING, METHOD_GET_NAME, METHOD_MASK, METHOD_IS_SUCCESS,
-			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT = null;
+			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -67,6 +69,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		(METHOD_TO_MAP = clz.getDeclaredMethod("toMap", String[].class)).setAccessible(true);
 		//
 		(METHOD_COLLECT = clz.getDeclaredMethod("collect", Stream.class, Collector.class)).setAccessible(true);
+		//
+		(METHOD_IS_REGULAR_FILE = clz.getDeclaredMethod("isRegularFile", Path.class)).setAccessible(true);
 		//
 	}
 
@@ -142,6 +146,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				return null;
 				//
 			} else if (proxy instanceof ClientSessionCreator && Objects.equals(name, "connect")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof Path && Objects.equals(name, "getFileSystem")) {
 				//
 				return null;
 				//
@@ -473,6 +481,18 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		Assert.assertNull(invoke(METHOD_COLLECT, null,
 				Reflection.newProxy(Stream.class, ih = ObjectUtils.getIfNull(ih, IH::new)), null));
+		//
+	}
+
+	@Test
+	void testIsRegularFile() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_IS_REGULAR_FILE, null,
+				Reflection.newProxy(Path.class, ObjectUtils.getIfNull(ih, IH::new))), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_IS_REGULAR_FILE, null, Paths.get(".")), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_IS_REGULAR_FILE, null, Paths.get("pom.xml")), Boolean.TRUE);
 		//
 	}
 

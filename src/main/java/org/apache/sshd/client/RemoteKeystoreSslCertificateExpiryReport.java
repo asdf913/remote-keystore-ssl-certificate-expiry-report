@@ -7,6 +7,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Member;
 import java.lang.reflect.Proxy;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
@@ -107,7 +108,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 									x -> sftpFileSystem != null ? sftpFileSystem.getPath(x) : null, null),
 							Files::newInputStream, null)) {
 						//
-						if (sftpPath != null && !Files.isRegularFile(sftpPath)) {
+						if (!isRegularFile(sftpPath)) {
 							//
 							info(LOG, "{} is not a regular file", path);
 							//
@@ -176,6 +177,10 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static boolean isRegularFile(final Path instance) {
+		return instance != null && instance.getFileSystem() != null && Files.isRegularFile(instance);
 	}
 
 	private static boolean isValidKeyStore(final byte[] bs, final char[] password) {
