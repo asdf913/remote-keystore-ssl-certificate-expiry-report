@@ -16,6 +16,7 @@ import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.Collection;
 import java.util.Date;
+import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -154,16 +155,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 							//
 						} // if
 							//
-						final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
-								collect(filter(
-										stream(testAndApply(Objects::nonNull, getClass(keyStore),
-												FieldUtils::getAllFieldsList, null)),
-										f -> Objects.equals(getName(f), "initialized")), Collectors.toList()),
-								x -> IterableUtils.get(x, 0), null);
-						//
-						final Iterable<String> aliases = testAndApply(Objects::nonNull,
-								keyStore != null && (field == null || (Objects.equals(field.getType(), Boolean.TYPE)
-										&& Narcissus.getBooleanField(keyStore, field))) ? keyStore.aliases() : null,
+						final Iterable<String> aliases = testAndApply(Objects::nonNull, aliases(keyStore),
 								EnumerationUtils::toList, null);
 						//
 						String alias = null;
@@ -201,6 +193,27 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static Enumeration<String> aliases(final KeyStore instance) throws KeyStoreException {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "initialized")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null
+				|| (Objects.equals(field.getType(), Boolean.TYPE) && Narcissus.getBooleanField(instance, field))
+						? instance.aliases()
+						: null;
+		//
 	}
 
 	private static String executeRemoteCommand(final ClientSession instance, final String command) throws IOException {
