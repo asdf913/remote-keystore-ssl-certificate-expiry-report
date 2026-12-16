@@ -57,6 +57,7 @@ import org.apache.sshd.client.session.ClientSessionHolder;
 import org.apache.sshd.common.SshConstants;
 import org.apache.sshd.common.auth.BasicCredentialsImpl;
 import org.apache.sshd.common.auth.BasicCredentialsProvider;
+import org.apache.sshd.common.auth.PasswordHolder;
 import org.apache.sshd.common.config.keys.FilePasswordProvider;
 import org.apache.sshd.common.config.keys.loader.KeyPairResourceLoader;
 import org.apache.sshd.common.future.VerifiableFuture;
@@ -137,8 +138,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 									hostAndPort != null && hostAndPort.hasPort() ? hostAndPort.getPort() : defaultPort),
 							null)))) {
 				//
-				testAndAccept(Objects::nonNull,
-						basicCredentialsProvider != null ? basicCredentialsProvider.getPassword() : null,
+				testAndAccept(Objects::nonNull, getPassword(basicCredentialsProvider),
 						x -> addPasswordIdentity(clientSession, x));
 				//
 				final KeyPair keyPair = testAndApply(x -> IterableUtils.size(x) == 1,
@@ -249,6 +249,10 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static String getPassword(final PasswordHolder instance) {
+		return instance != null ? instance.getPassword() : null;
 	}
 
 	private static void addPublicKeyIdentity(final ClientAuthenticationManager instance, final KeyPair key) {
