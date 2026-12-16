@@ -22,6 +22,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collector;
@@ -178,20 +179,11 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 							//
 						} // for
 							//
-						if (aliasNotAfterMap != null && aliasNotAfterMap.entrySet() != null
-								&& aliasNotAfterMap.entrySet().iterator() != null) {
-							//
-							final int maxLength = orElse(
-									max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
-							//
-							for (final Entry<String, Date> entry : aliasNotAfterMap.entrySet()) {
-								//
-								info(LOG, "{} {}", StringUtils.rightPad(getKey(entry), maxLength), getValue(entry));
-								//
-							} // for
-								//
-						} // if
-							//
+						final int maxLength = orElse(
+								max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
+						//
+						forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
+						//
 					} // try
 						//
 				} // try
@@ -200,6 +192,12 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static <K, V> void forEach(final Map<K, V> instance, final BiConsumer<? super K, ? super V> action) {
+		if (instance != null) {
+			instance.forEach(action);
+		}
 	}
 
 	private static int orElse(final OptionalInt instance, final int defaultValue) {
