@@ -20,9 +20,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.OptionalInt;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.apache.commons.collections4.EnumerationUtils;
@@ -156,6 +160,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						//
 						Date notAfter, date = null;
 						//
+						Map<String, Date> aliasNotAfterMap = null;
+						//
 						for (int i = 0; i < IterableUtils.size(aliases); i++) {
 							//
 							if ((notAfter = getNotAfter(cast(X509Certificate.class,
@@ -167,9 +173,24 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 								//
 							} // if
 								//
-							info(LOG, "{}={}", alias, notAfter);
+							put(aliasNotAfterMap = ObjectUtils.getIfNull(aliasNotAfterMap, LinkedHashMap::new), alias,
+									notAfter);
 							//
 						} // for
+							//
+						if (aliasNotAfterMap != null && aliasNotAfterMap.entrySet() != null
+								&& aliasNotAfterMap.entrySet().iterator() != null) {
+							//
+							final int maxLength = orElse(
+									max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
+							//
+							for (final Entry<String, Date> entry : aliasNotAfterMap.entrySet()) {
+								//
+								info(LOG, "{} {}", StringUtils.rightPad(getKey(entry), maxLength), getValue(entry));
+								//
+							} // for
+								//
+						} // if
 							//
 					} // try
 						//
@@ -179,6 +200,22 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static int orElse(final OptionalInt instance, final int defaultValue) {
+		return instance != null ? instance.orElse(defaultValue) : defaultValue;
+	}
+
+	private static OptionalInt max(final IntStream instance) {
+		return instance != null ? instance.max() : null;
+	}
+
+	private static <T> IntStream mapToInt(final Stream<T> instance, final ToIntFunction<? super T> function) {
+		return instance != null ? instance.mapToInt(function) : null;
+	}
+
+	private static <K> Set<K> keySet(final Map<K, ?> instance) {
+		return instance != null ? instance.keySet() : null;
 	}
 
 	private static char[] toCharArray(final String instance) {

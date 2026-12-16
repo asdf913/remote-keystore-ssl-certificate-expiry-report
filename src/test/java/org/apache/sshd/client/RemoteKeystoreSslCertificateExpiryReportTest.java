@@ -21,6 +21,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Collector;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.apache.commons.collections4.IterableUtils;
@@ -89,7 +90,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 			final String name = getName(method);
 			//
-			if (proxy instanceof Map && Objects.equals(name, "put")) {
+			if (proxy instanceof Map && contains(Arrays.asList("put", "keySet"), name)) {
 				//
 				return null;
 				//
@@ -111,7 +112,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 			} else if (proxy instanceof Stream) {
 				//
-				if (Objects.equals(name, "collect")) {
+				if (contains(Arrays.asList("collect", "mapToInt"), name)) {
 					//
 					return null;
 					//
@@ -150,6 +151,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				return null;
 				//
 			} else if (proxy instanceof Path && Objects.equals(name, "getFileSystem")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof IntStream && Objects.equals(name, "max")) {
 				//
 				return null;
 				//
