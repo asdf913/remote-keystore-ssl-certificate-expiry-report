@@ -35,6 +35,7 @@ import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.session.ClientSession;
 import org.apache.sshd.client.session.ClientSessionCreator;
 import org.apache.sshd.client.session.ClientSessionHolder;
+import org.apache.sshd.common.auth.PasswordHolder;
 import org.apache.sshd.common.config.keys.loader.KeyPairResourceLoader;
 import org.apache.sshd.common.future.VerifiableFuture;
 import org.apache.sshd.sftp.client.SftpClientFactory;
@@ -169,6 +170,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				return null;
 				//
 			} else if (proxy instanceof KeyPairResourceLoader && Objects.equals(name, "loadKeyPairs")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof PasswordHolder && Objects.equals(name, "getPassword")) {
 				//
 				return null;
 				//

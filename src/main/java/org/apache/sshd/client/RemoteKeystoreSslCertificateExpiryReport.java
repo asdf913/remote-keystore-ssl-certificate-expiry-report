@@ -54,6 +54,9 @@ import org.apache.sshd.client.keyverifier.AcceptAllServerKeyVerifier;
 import org.apache.sshd.client.session.ClientSession;
 import org.apache.sshd.client.session.ClientSessionCreator;
 import org.apache.sshd.client.session.ClientSessionHolder;
+import org.apache.sshd.common.SshConstants;
+import org.apache.sshd.common.auth.BasicCredentialsImpl;
+import org.apache.sshd.common.auth.BasicCredentialsProvider;
 import org.apache.sshd.common.config.keys.FilePasswordProvider;
 import org.apache.sshd.common.config.keys.loader.KeyPairResourceLoader;
 import org.apache.sshd.common.future.VerifiableFuture;
@@ -64,6 +67,8 @@ import org.apache.sshd.sftp.client.fs.SftpFileSystem;
 import org.apache.sshd.sftp.client.fs.SftpPath;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.google.common.net.HostAndPort;
 
 import io.github.toolfactory.narcissus.Narcissus;
 
@@ -79,7 +84,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		//
 		final String host = MapUtils.getObject(map, "host");
 		//
-		final int port = NumberUtils.toInt(MapUtils.getObject(map, "port"), 22);
+		final int port = NumberUtils.toInt(MapUtils.getObject(map, "port"), SshConstants.DEFAULT_PORT);
 		//
 		final String user = MapUtils.getObject(map, "user");
 		//
@@ -105,6 +110,16 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		//
 		info(LOG, "privateKey={}", privateKey);
 		//
+		perform(testAndApply(Objects::nonNull, host, x -> HostAndPort.fromParts(x, port), null),
+				SshConstants.DEFAULT_PORT, new BasicCredentialsImpl(user, password), path,
+				testAndApply(Objects::nonNull, privateKey, File::new, null), toCharArray(storePass));
+		//
+	}
+
+	private static void perform(final HostAndPort hostAndPort, final int defaultPort,
+			final BasicCredentialsProvider basicCredentialsProvider, final String path, final File privateKey,
+			final char[] storePass) throws Exception {
+		//
 		try (final SshClient sshClient = SshClient.setUpDefaultClient()) {
 			//
 			if (sshClient != null) {
@@ -116,13 +131,18 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			start(sshClient);
 			//
 			try (final ClientSession clientSession = getClientSession(
-					verify(host != null ? connect(sshClient, user, host, port) : null))) {
+					verify(testAndApply(Objects::nonNull, hostAndPort != null ? hostAndPort.getHost() : null,
+							x -> connect(sshClient,
+									basicCredentialsProvider != null ? basicCredentialsProvider.getUsername() : null, x,
+									hostAndPort != null && hostAndPort.hasPort() ? hostAndPort.getPort() : defaultPort),
+							null)))) {
 				//
-				testAndAccept(Objects::nonNull, password, x -> addPasswordIdentity(clientSession, x));
+				testAndAccept(Objects::nonNull,
+						basicCredentialsProvider != null ? basicCredentialsProvider.getPassword() : null,
+						x -> addPasswordIdentity(clientSession, x));
 				//
 				final KeyPair keyPair = testAndApply(x -> IterableUtils.size(x) == 1,
-						testAndApply(x -> Boolean.logicalAnd(exists(x), isFile(x)),
-								testAndApply(Objects::nonNull, privateKey, File::new, null),
+						testAndApply(x -> Boolean.logicalAnd(exists(x), isFile(x)), privateKey,
 								x -> loadKeyPairs(PuttyKeyUtils.DEFAULT_INSTANCE, null, toPath(x), null), null),
 						x -> new ArrayList<>(x).get(0), null);
 				//
@@ -136,8 +156,15 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						? createSftpFileSystem(SftpClientFactory.instance(), clientSession)
 						: null) {
 					//
-					if (!Boolean.parseBoolean(StringUtils.trim(executeRemoteCommand(clientSession,
-							String.format("[ -f '%1$s' ] && echo 'true' || echo 'false'", path))))) {
+					final Field field = testAndApply(y -> IterableUtils.size(y) == 1,
+							collect(filter(stream(
+									testAndApply(Objects::nonNull, getClass(path), FieldUtils::getAllFieldsList, null)),
+									f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+							y -> IterableUtils.get(y, 0), null);
+					//
+					if ((field != null && Narcissus.getField(path, field) == null)
+							|| !Boolean.parseBoolean(StringUtils.trim(executeRemoteCommand(clientSession,
+									String.format("[ -f '%1$s' ] && echo 'true' || echo 'false'", path))))) {
 						//
 						info(LOG, "{} is not exist", path);
 						//
@@ -146,8 +173,6 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 					} // if
 						//
 					byte[] bs = null;
-					//
-					final char[] storepass = toCharArray(storePass);
 					//
 					SftpPath sftpPath = null;
 					//
@@ -168,7 +193,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						//
 					} // try
 						//
-					if (!isValidKeyStore(bs, storepass)) {
+					if (!isValidKeyStore(bs, storePass)) {
 						//
 						info(LOG, "{} is not a valid keystore", path);
 						//
@@ -182,7 +207,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						//
 						if (is != null) {
 							//
-							load(keyStore, is, storepass);
+							load(keyStore, is, storePass);
 							//
 						} // if
 							//
