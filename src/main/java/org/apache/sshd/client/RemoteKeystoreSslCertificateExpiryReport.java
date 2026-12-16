@@ -99,7 +99,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 					//
 					byte[] bs = null;
 					//
-					char[] storepass = storePass != null ? storePass.toCharArray() : null;
+					final char[] storepass = toCharArray(storePass);
 					//
 					SftpPath sftpPath = null;
 					//
@@ -177,6 +177,24 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static char[] toCharArray(final String instance) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(y -> IterableUtils.size(y) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "value")), Collectors.toList()),
+				y -> IterableUtils.get(y, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.toCharArray() : null;
+		//
 	}
 
 	private static boolean isRegularFile(final Path instance) {
