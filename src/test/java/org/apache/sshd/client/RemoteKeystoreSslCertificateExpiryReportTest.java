@@ -1,6 +1,7 @@
 package org.apache.sshd.client;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.InputStream;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
@@ -34,6 +35,7 @@ import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.session.ClientSession;
 import org.apache.sshd.client.session.ClientSessionCreator;
 import org.apache.sshd.client.session.ClientSessionHolder;
+import org.apache.sshd.common.config.keys.loader.KeyPairResourceLoader;
 import org.apache.sshd.common.future.VerifiableFuture;
 import org.apache.sshd.sftp.client.SftpClientFactory;
 import org.testng.Assert;
@@ -48,7 +50,8 @@ import io.github.toolfactory.narcissus.Narcissus;
 class RemoteKeystoreSslCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_CLASS, METHOD_TO_STRING, METHOD_GET_NAME, METHOD_MASK, METHOD_IS_SUCCESS,
-			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE = null;
+			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
+			METHOD_TO_PATH = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -72,6 +75,12 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		(METHOD_COLLECT = clz.getDeclaredMethod("collect", Stream.class, Collector.class)).setAccessible(true);
 		//
 		(METHOD_IS_REGULAR_FILE = clz.getDeclaredMethod("isRegularFile", Path.class)).setAccessible(true);
+		//
+		(METHOD_EXISTS = clz.getDeclaredMethod("exists", File.class)).setAccessible(true);
+		//
+		(METHOD_IS_FILE = clz.getDeclaredMethod("isFile", File.class)).setAccessible(true);
+		//
+		(METHOD_TO_PATH = clz.getDeclaredMethod("toPath", File.class)).setAccessible(true);
 		//
 	}
 
@@ -156,6 +165,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				return null;
 				//
 			} else if (proxy instanceof IntStream && Objects.equals(name, "max")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof KeyPairResourceLoader && Objects.equals(name, "loadKeyPairs")) {
 				//
 				return null;
 				//
@@ -499,6 +512,31 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		Assert.assertEquals(invoke(METHOD_IS_REGULAR_FILE, null, Paths.get(".")), Boolean.FALSE);
 		//
 		Assert.assertEquals(invoke(METHOD_IS_REGULAR_FILE, null, Paths.get("pom.xml")), Boolean.TRUE);
+		//
+	}
+
+	@Test
+	void testExists() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_EXISTS, null, new File("a")), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_EXISTS, null, new File(".")), Boolean.TRUE);
+		//
+	}
+
+	@Test
+	void testIsFile() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_IS_FILE, null, new File(".")), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_IS_FILE, null, new File("pom.xml")), Boolean.TRUE);
+		//
+	}
+
+	@Test
+	void testToPath() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertNotNull(invoke(METHOD_TO_PATH, null, new File(".")));
 		//
 	}
 

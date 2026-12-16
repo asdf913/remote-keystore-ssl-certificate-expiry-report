@@ -1,19 +1,24 @@
 package org.apache.sshd.client;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Member;
 import java.lang.reflect.Proxy;
 import java.nio.file.Files;
+import java.nio.file.OpenOption;
 import java.nio.file.Path;
+import java.security.GeneralSecurityException;
+import java.security.KeyPair;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Enumeration;
@@ -45,10 +50,15 @@ import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.future.ConnectFuture;
+import org.apache.sshd.client.keyverifier.AcceptAllServerKeyVerifier;
 import org.apache.sshd.client.session.ClientSession;
 import org.apache.sshd.client.session.ClientSessionCreator;
 import org.apache.sshd.client.session.ClientSessionHolder;
+import org.apache.sshd.common.config.keys.FilePasswordProvider;
+import org.apache.sshd.common.config.keys.loader.KeyPairResourceLoader;
 import org.apache.sshd.common.future.VerifiableFuture;
+import org.apache.sshd.common.session.SessionContext;
+import org.apache.sshd.putty.PuttyKeyUtils;
 import org.apache.sshd.sftp.client.SftpClientFactory;
 import org.apache.sshd.sftp.client.fs.SftpFileSystem;
 import org.apache.sshd.sftp.client.fs.SftpPath;
@@ -63,8 +73,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 
 	private static final String VALUE = "value";
 
-	public static void main(final String[] args)
-			throws IOException, KeyStoreException, NoSuchAlgorithmException, CertificateException {
+	public static void main(final String[] args) throws Exception {
 		//
 		final Map<String, String> map = toMap(args);
 		//
@@ -80,20 +89,30 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		//
 		final String storePass = MapUtils.getObject(map, "storePass");
 		//
-		info(LOG, "host     ={}", host);
+		final String privateKey = MapUtils.getObject(map, "privateKey");
 		//
-		info(LOG, "port     ={}", port);
+		info(LOG, "host      ={}", host);
 		//
-		info(LOG, "user     ={}", user);
+		info(LOG, "port      ={}", port);
 		//
-		info(LOG, "password ={}", mask(password, '*'));
+		info(LOG, "user      ={}", user);
 		//
-		info(LOG, "path     ={}", path);
+		info(LOG, "password  ={}", mask(password, '*'));
 		//
-		info(LOG, "storePass={}", mask(storePass, '*'));
+		info(LOG, "path      ={}", path);
+		//
+		info(LOG, "storePass ={}", mask(storePass, '*'));
+		//
+		info(LOG, "privateKey={}", privateKey);
 		//
 		try (final SshClient sshClient = SshClient.setUpDefaultClient()) {
 			//
+			if (sshClient != null) {
+				//
+				sshClient.setServerKeyVerifier(AcceptAllServerKeyVerifier.INSTANCE);
+				//
+			} // if
+				//
 			start(sshClient);
 			//
 			try (final ClientSession clientSession = getClientSession(
@@ -101,6 +120,18 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 				testAndAccept(Objects::nonNull, password, x -> addPasswordIdentity(clientSession, x));
 				//
+				final KeyPair keyPair = testAndApply(x -> IterableUtils.size(x) == 1,
+						testAndApply(x -> Boolean.logicalAnd(exists(x), isFile(x)),
+								testAndApply(Objects::nonNull, privateKey, File::new, null),
+								x -> loadKeyPairs(PuttyKeyUtils.DEFAULT_INSTANCE, null, toPath(x), null), null),
+						x -> new ArrayList<>(x).get(0), null);
+				//
+				if (clientSession != null && keyPair != null) {
+					//
+					clientSession.addPublicKeyIdentity(keyPair);
+					//
+				} // if
+					//
 				try (final SftpFileSystem sftpFileSystem = isSuccess(verify(auth(clientSession)))
 						? createSftpFileSystem(SftpClientFactory.instance(), clientSession)
 						: null) {
@@ -193,6 +224,24 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static Collection<KeyPair> loadKeyPairs(final KeyPairResourceLoader instance, final SessionContext session,
+			final Path path, final FilePasswordProvider passwordProvider, final OpenOption... options)
+			throws IOException, GeneralSecurityException {
+		return instance != null ? instance.loadKeyPairs(session, path, passwordProvider, options) : null;
+	}
+
+	private static boolean exists(final File instance) {
+		return instance != null && instance.getPath() != null && instance.exists();
+	}
+
+	private static boolean isFile(final File instance) {
+		return instance != null && instance.getPath() != null && instance.isFile();
+	}
+
+	private static Path toPath(final File instance) {
+		return instance != null && instance.getPath() != null ? instance.toPath() : null;
 	}
 
 	private static Enumeration<String> aliases(final KeyStore instance) throws KeyStoreException {
