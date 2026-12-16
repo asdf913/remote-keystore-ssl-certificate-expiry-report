@@ -104,11 +104,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						? createSftpFileSystem(SftpClientFactory.instance(), clientSession)
 						: null) {
 					//
-					if (!Boolean
-							.parseBoolean(StringUtils.trim(clientSession != null
-									? clientSession.executeRemoteCommand(
-											String.format("[ -f '%1$s' ] && echo 'true' || echo 'false'", path))
-									: null))) {
+					if (!Boolean.parseBoolean(StringUtils.trim(executeRemoteCommand(clientSession,
+							String.format("[ -f '%1$s' ] && echo 'true' || echo 'false'", path))))) {
 						//
 						info(LOG, "{} is not exist", path);
 						//
@@ -204,6 +201,10 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static String executeRemoteCommand(final ClientSession instance, final String command) throws IOException {
+		return instance != null ? instance.executeRemoteCommand(command) : null;
 	}
 
 	private static <K, V> void forEach(final Map<K, V> instance, final BiConsumer<? super K, ? super V> action) {

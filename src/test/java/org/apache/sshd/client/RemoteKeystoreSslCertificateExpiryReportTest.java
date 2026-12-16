@@ -126,7 +126,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 				return null;
 				//
-			} else if (proxy instanceof ClientSession && Objects.equals(name, "auth")) {
+			} else if (proxy instanceof ClientSession
+					&& contains(Arrays.asList("auth", "executeRemoteCommand"), "auth")) {
 				//
 				return null;
 				//
