@@ -44,6 +44,7 @@ import org.apache.sshd.client.session.ClientSessionHolder;
 import org.apache.sshd.common.future.VerifiableFuture;
 import org.apache.sshd.sftp.client.SftpClientFactory;
 import org.apache.sshd.sftp.client.fs.SftpFileSystem;
+import org.apache.sshd.sftp.client.fs.SftpPath;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -99,11 +100,21 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 					//
 					char[] storepass = storePass != null ? storePass.toCharArray() : null;
 					//
+					SftpPath sftpPath = null;
+					//
 					try (final InputStream is = testAndApply(Objects::nonNull,
-							testAndApply(Objects::nonNull, path,
+							sftpPath = testAndApply(Objects::nonNull, path,
 									x -> sftpFileSystem != null ? sftpFileSystem.getPath(x) : null, null),
 							Files::newInputStream, null)) {
 						//
+						if (sftpPath != null && !Files.isRegularFile(sftpPath)) {
+							//
+							info(LOG, "{} is not a regular file", path);
+							//
+							return;
+							//
+						} // if
+							//
 						bs = testAndApply(Objects::nonNull, is, IOUtils::toByteArray, null);
 						//
 					} // try
