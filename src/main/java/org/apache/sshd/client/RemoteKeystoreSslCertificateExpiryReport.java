@@ -1,11 +1,13 @@
 package org.apache.sshd.client;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Member;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
@@ -42,6 +44,7 @@ import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.tuple.Pair;
+import org.apache.sshd.client.channel.ChannelExec;
 import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.future.ConnectFuture;
 import org.apache.sshd.client.session.ClientSession;
@@ -104,6 +107,18 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						? createSftpFileSystem(SftpClientFactory.instance(), clientSession)
 						: null) {
 					//
+					if (!Boolean
+							.parseBoolean(StringUtils.trim(clientSession != null
+									? clientSession.executeRemoteCommand(
+											String.format("[ -f '%1$s' ] && echo 'true' || echo 'false'", path))
+									: null))) {
+						//
+						info(LOG, "{} is not exist", path);
+						//
+						return;
+						//
+					} // if
+						//
 					byte[] bs = null;
 					//
 					final char[] storepass = toCharArray(storePass);
