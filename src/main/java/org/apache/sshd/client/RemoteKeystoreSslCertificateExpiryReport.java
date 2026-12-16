@@ -51,6 +51,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.future.ConnectFuture;
 import org.apache.sshd.client.keyverifier.AcceptAllServerKeyVerifier;
+import org.apache.sshd.client.keyverifier.ServerKeyVerifier;
 import org.apache.sshd.client.session.ClientSession;
 import org.apache.sshd.client.session.ClientSessionCreator;
 import org.apache.sshd.client.session.ClientSessionHolder;
@@ -124,12 +125,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		//
 		try (final SshClient sshClient = SshClient.setUpDefaultClient()) {
 			//
-			if (sshClient != null) {
-				//
-				sshClient.setServerKeyVerifier(AcceptAllServerKeyVerifier.INSTANCE);
-				//
-			} // if
-				//
+			setServerKeyVerifier(sshClient, AcceptAllServerKeyVerifier.INSTANCE);
+			//
 			start(sshClient);
 			//
 			try (final ClientSession clientSession = getClientSession(
@@ -249,6 +246,13 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static void setServerKeyVerifier(final ClientAuthenticationManager instance,
+			final ServerKeyVerifier serverKeyVerifier) {
+		if (instance != null) {
+			instance.setServerKeyVerifier(serverKeyVerifier);
+		}
 	}
 
 	private static String getHost(final HostAndPort instance) {
