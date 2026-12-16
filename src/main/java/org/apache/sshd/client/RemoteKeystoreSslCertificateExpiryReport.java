@@ -138,17 +138,13 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				testAndAccept(Objects::nonNull, getPassword(basicCredentialsProvider),
 						x -> addPasswordIdentity(clientSession, x));
 				//
-				final KeyPair keyPair = testAndApply(x -> IterableUtils.size(x) == 1,
-						testAndApply(x -> Boolean.logicalAnd(exists(x), isFile(x)), privateKey,
-								x -> loadKeyPairs(PuttyKeyUtils.DEFAULT_INSTANCE, null, toPath(x), null), null),
-						x -> new ArrayList<>(x).get(0), null);
+				testAndAccept(Objects::nonNull,
+						testAndApply(x -> IterableUtils.size(x) == 1,
+								testAndApply(x -> Boolean.logicalAnd(exists(x), isFile(x)), privateKey,
+										x -> loadKeyPairs(PuttyKeyUtils.DEFAULT_INSTANCE, null, toPath(x), null), null),
+								x -> new ArrayList<>(x).get(0), null),
+						x -> addPublicKeyIdentity(clientSession, x));
 				//
-				if (keyPair != null) {
-					//
-					addPublicKeyIdentity(clientSession, keyPair);
-					//
-				} // if
-					//
 				try (final SftpFileSystem sftpFileSystem = isSuccess(verify(auth(clientSession)))
 						? createSftpFileSystem(SftpClientFactory.instance(), clientSession)
 						: null) {
