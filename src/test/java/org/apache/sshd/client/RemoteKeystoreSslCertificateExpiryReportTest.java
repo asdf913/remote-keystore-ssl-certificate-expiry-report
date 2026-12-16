@@ -35,6 +35,7 @@ import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.session.ClientSession;
 import org.apache.sshd.client.session.ClientSessionCreator;
 import org.apache.sshd.client.session.ClientSessionHolder;
+import org.apache.sshd.common.SshConstants;
 import org.apache.sshd.common.auth.PasswordHolder;
 import org.apache.sshd.common.auth.UsernameHolder;
 import org.apache.sshd.common.config.keys.loader.KeyPairResourceLoader;
@@ -45,6 +46,7 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import com.google.common.net.HostAndPort;
 import com.google.common.reflect.Reflection;
 
 import io.github.toolfactory.narcissus.Narcissus;
@@ -53,7 +55,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_CLASS, METHOD_TO_STRING, METHOD_GET_NAME, METHOD_MASK, METHOD_IS_SUCCESS,
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
-			METHOD_TO_PATH = null;
+			METHOD_TO_PATH, METHOD_GET_PORT = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -83,6 +85,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		(METHOD_IS_FILE = clz.getDeclaredMethod("isFile", File.class)).setAccessible(true);
 		//
 		(METHOD_TO_PATH = clz.getDeclaredMethod("toPath", File.class)).setAccessible(true);
+		//
+		(METHOD_GET_PORT = clz.getDeclaredMethod("getPort", HostAndPort.class, Integer.TYPE)).setAccessible(true);
 		//
 	}
 
@@ -547,6 +551,14 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	void testToPath() throws IllegalAccessException, InvocationTargetException {
 		//
 		Assert.assertNotNull(invoke(METHOD_TO_PATH, null, new File(".")));
+		//
+	}
+
+	@Test
+	void testGetPort() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_GET_PORT, null, HostAndPort.fromHost("127.0.0.1"),
+				Integer.valueOf(SshConstants.DEFAULT_PORT)), Integer.valueOf(SshConstants.DEFAULT_PORT));
 		//
 	}
 

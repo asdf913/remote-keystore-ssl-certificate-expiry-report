@@ -129,11 +129,10 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			start(sshClient);
 			//
-			try (final ClientSession clientSession = getClientSession(
-					verify(testAndApply(Objects::nonNull, getHost(hostAndPort),
-							x -> connect(sshClient, getUsername(basicCredentialsProvider), x,
-									hostAndPort != null && hostAndPort.hasPort() ? hostAndPort.getPort() : defaultPort),
-							null)))) {
+			try (final ClientSession clientSession = getClientSession(verify(testAndApply(Objects::nonNull,
+					getHost(hostAndPort), x -> connect(sshClient, getUsername(basicCredentialsProvider), x,
+							hasPort(hostAndPort) ? getPort(hostAndPort, defaultPort) : defaultPort),
+					null)))) {
 				//
 				testAndAccept(Objects::nonNull, getPassword(basicCredentialsProvider),
 						x -> addPasswordIdentity(clientSession, x));
@@ -242,6 +241,14 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+	}
+
+	private static boolean hasPort(final HostAndPort instance) {
+		return instance != null && instance.hasPort();
+	}
+
+	private static int getPort(final HostAndPort instance, final int defaultValue) {
+		return instance != null && hasPort(instance) ? instance.getPort() : defaultValue;
 	}
 
 	private static void setServerKeyVerifier(final ClientAuthenticationManager instance,
