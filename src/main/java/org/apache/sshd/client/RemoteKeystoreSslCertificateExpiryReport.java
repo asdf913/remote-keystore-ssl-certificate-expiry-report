@@ -221,8 +221,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 	}
 
-	private static <T, R, E extends Throwable> R testAndApply(final ObjIntPredicate<T> predicate, final T value,
-			final int integer, final ObjIntFunction<T, R> functionTrue, final ObjIntFunction<T, R> functionFalse) {
+	private static <T, R> R testAndApply(final ObjIntPredicate<T> predicate, final T value, final int integer,
+			final ObjIntFunction<T, R> functionTrue, final ObjIntFunction<T, R> functionFalse) {
 		return predicate != null && predicate.test(value, integer) ? apply(functionTrue, value, integer)
 				: apply(functionFalse, value, integer);
 	}
