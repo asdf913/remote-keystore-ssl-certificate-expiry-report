@@ -25,6 +25,9 @@ import java.util.stream.Collector;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import javax.xml.namespace.QName;
+import javax.xml.xpath.XPath;
+
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.ObjectUtils;
@@ -41,10 +44,14 @@ import org.apache.sshd.common.auth.UsernameHolder;
 import org.apache.sshd.common.config.keys.loader.KeyPairResourceLoader;
 import org.apache.sshd.common.future.VerifiableFuture;
 import org.apache.sshd.sftp.client.SftpClientFactory;
+import org.d2ab.function.ObjIntFunction;
+import org.d2ab.function.ObjIntPredicate;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
 
 import com.google.common.net.HostAndPort;
 import com.google.common.reflect.Reflection;
@@ -55,7 +62,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_CLASS, METHOD_TO_STRING, METHOD_GET_NAME, METHOD_MASK, METHOD_IS_SUCCESS,
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
-			METHOD_TO_PATH, METHOD_GET_PORT = null;
+			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY, METHOD_EVALUATE = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -88,6 +95,12 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_GET_PORT = clz.getDeclaredMethod("getPort", HostAndPort.class, Integer.TYPE)).setAccessible(true);
 		//
+		(METHOD_TEST_AND_APPLY = clz.getDeclaredMethod("testAndApply", ObjIntPredicate.class, Object.class,
+				Integer.TYPE, ObjIntFunction.class, ObjIntFunction.class)).setAccessible(true);
+		//
+		(METHOD_EVALUATE = clz.getDeclaredMethod("evaluate", XPath.class, String.class, Object.class, QName.class))
+				.setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
@@ -113,7 +126,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 				return null;
 				//
-			} else if (proxy instanceof Predicate && Objects.equals(name, "test")) {
+			} else if (Boolean.logicalOr(proxy instanceof Predicate, proxy instanceof ObjIntPredicate)
+					&& Objects.equals(name, "test")) {
 				//
 				return test;
 				//
@@ -121,7 +135,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 				return null;
 				//
-			} else if (proxy instanceof FailableFunction && Objects.equals(name, "apply")) {
+			} else if (Boolean.logicalOr(proxy instanceof FailableFunction, proxy instanceof ObjIntFunction)
+					&& Objects.equals(name, "apply")) {
 				//
 				return null;
 				//
@@ -183,6 +198,18 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				return null;
 				//
 			} else if (proxy instanceof UsernameHolder && Objects.equals(name, "getUsername")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof Node && contains(Arrays.asList("getAttributes", "getTextContent"), name)) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof XPath && Objects.equals(name, "evaluate")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof NamedNodeMap && Objects.equals(name, "getNamedItem")) {
 				//
 				return null;
 				//
@@ -559,6 +586,35 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		Assert.assertEquals(invoke(METHOD_GET_PORT, null, HostAndPort.fromHost("127.0.0.1"),
 				Integer.valueOf(SshConstants.DEFAULT_PORT)), Integer.valueOf(SshConstants.DEFAULT_PORT));
+		//
+	}
+
+	@Test
+	void testMain() throws Exception {
+		//
+		RemoteKeystoreSslCertificateExpiryReport.main(new String[] { "file=pom.xml" });
+		//
+	}
+
+	@Test
+	void testTestAndApply() throws IllegalAccessException, InvocationTargetException {
+		//
+		if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
+			//
+			ih.test = Boolean.FALSE;
+			//
+		} // if
+			//
+		Assert.assertNull(invoke(METHOD_TEST_AND_APPLY, null, Reflection.newProxy(ObjIntPredicate.class, ih), null,
+				Integer.valueOf(0), null, null));
+		//
+	}
+
+	@Test
+	void testEvaluate() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertNull(invoke(METHOD_EVALUATE, null,
+				Reflection.newProxy(XPath.class, ObjectUtils.getIfNull(ih, IH::new)), null, null, null));
 		//
 	}
 

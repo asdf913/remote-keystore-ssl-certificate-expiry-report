@@ -36,6 +36,14 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import javax.xml.namespace.QName;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.xpath.XPath;
+import javax.xml.xpath.XPathConstants;
+import javax.xml.xpath.XPathExpressionException;
+import javax.xml.xpath.XPathFactory;
+
 import org.apache.commons.collections4.EnumerationUtils;
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.collections4.MapUtils;
@@ -68,8 +76,14 @@ import org.apache.sshd.putty.PuttyKeyUtils;
 import org.apache.sshd.sftp.client.SftpClientFactory;
 import org.apache.sshd.sftp.client.fs.SftpFileSystem;
 import org.apache.sshd.sftp.client.fs.SftpPath;
+import org.d2ab.function.ObjIntFunction;
+import org.d2ab.function.ObjIntPredicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.w3c.dom.Document;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 import com.google.common.net.HostAndPort;
 
@@ -85,43 +99,153 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		//
 		final Map<String, String> map = toMap(args);
 		//
-		final String host = MapUtils.getObject(map, "host");
-		//
-		final int port = NumberUtils.toInt(MapUtils.getObject(map, "port"), SshConstants.DEFAULT_PORT);
-		//
-		final String user = MapUtils.getObject(map, "user");
-		//
-		final String password = MapUtils.getObject(map, "password");
-		//
-		final String path = MapUtils.getObject(map, "path");
-		//
-		final String storePass = MapUtils.getObject(map, "storePass");
-		//
-		final String privateKey = MapUtils.getObject(map, "privateKey");
-		//
-		info(LOG, "host      ={}", host);
-		//
-		info(LOG, "port      ={}", port);
-		//
-		info(LOG, "user      ={}", user);
-		//
-		info(LOG, "password  ={}", mask(password, '*'));
-		//
-		info(LOG, "path      ={}", path);
-		//
-		info(LOG, "storePass ={}", mask(storePass, '*'));
-		//
-		info(LOG, "privateKey={}", privateKey);
-		//
-		final Map<String, Date> aliasNotAfterMap = perform(
-				testAndApply(Objects::nonNull, host, x -> HostAndPort.fromParts(x, port), null),
-				SshConstants.DEFAULT_PORT, new BasicCredentialsImpl(user, password), path,
-				testAndApply(Objects::nonNull, privateKey, File::new, null), toCharArray(storePass));
-		//
-		final int maxLength = orElse(max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
-		//
-		forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
-		//
+		if (map != null && map.containsKey("file")) {
+			//
+			final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+			//
+			final DocumentBuilder db = dbf != null ? dbf.newDocumentBuilder() : null;
+			//
+			final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
+			//
+			info(LOG, "file={}", file != null ? file.getAbsolutePath() : null);
+			//
+			final Document document = db != null ? db.parse(file) : null;
+			//
+			final XPathFactory xpf = XPathFactory.newInstance();
+			//
+			final XPath xp = xpf != null ? xpf.newXPath() : null;
+			//
+			final NodeList nodeList = cast(NodeList.class, evaluate(xp, "/*/config", document, XPathConstants.NODESET));
+			//
+			Node node = null;
+			//
+			NamedNodeMap attributes = null;
+			//
+			NodeList paths = null;
+			//
+			HostAndPort hostAndPort = null;
+			//
+			BasicCredentialsProvider basicCredentialsProvider = null;
+			//
+			File privateKey = null;
+			//
+			Map<String, Date> aliasNotAfterMap = null;
+			//
+			for (int i = 0; nodeList != null && i < nodeList.getLength(); i++) {
+				//
+				if ((node = nodeList.item(i)) == null) {
+					//
+					continue;
+					//
+				} // if
+					//
+				privateKey = testAndApply(Objects::nonNull,
+						MapUtils.getObject(map, getTextContent(getNamedItem(attributes, "privateKey"))), File::new,
+						null);
+				//
+				info(LOG, "host={}",
+						getHost(hostAndPort = testAndApply((a, b) -> a != null,
+								getTextContent(getNamedItem(attributes = getAttributes(node), "host")),
+								NumberUtils.toInt(getTextContent(getNamedItem(attributes, "port")),
+										SshConstants.DEFAULT_PORT),
+								HostAndPort::fromParts, (a, b) -> HostAndPort.fromHost(a))));
+				//
+				info(LOG, "port={}", getPort(hostAndPort, SshConstants.DEFAULT_PORT));
+				//
+				info(LOG, "user={}",
+						getUsername(basicCredentialsProvider = new BasicCredentialsImpl(
+								getTextContent(getNamedItem(attributes, "user")),
+								getTextContent(getNamedItem(attributes, "password")))));
+				//
+				paths = cast(NodeList.class, evaluate(xp, "*/path", node, XPathConstants.NODESET));
+				//
+				for (int j = 0; paths != null && j < paths.getLength(); j++) {
+					//
+					final int maxLength = orElse(
+							max(mapToInt(
+									stream(keySet(aliasNotAfterMap = perform(hostAndPort, SshConstants.DEFAULT_PORT,
+											basicCredentialsProvider,
+											getTextContent(getNamedItem(getAttributes(paths.item(j)), "value")),
+											privateKey,
+											toCharArray(getTextContent(
+													getNamedItem(getAttributes(paths.item(j)), "storePass")))))),
+									StringUtils::length)),
+							0);
+					//
+					forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
+					//
+				} // for
+					//
+			} // for
+				//
+		} else {
+			//
+			final String host = MapUtils.getObject(map, "host");
+			//
+			final int port = NumberUtils.toInt(MapUtils.getObject(map, "port"), SshConstants.DEFAULT_PORT);
+			//
+			final String user = MapUtils.getObject(map, "user");
+			//
+			final String password = MapUtils.getObject(map, "password");
+			//
+			final String path = MapUtils.getObject(map, "path");
+			//
+			final String storePass = MapUtils.getObject(map, "storePass");
+			//
+			final String privateKey = MapUtils.getObject(map, "privateKey");
+			//
+			info(LOG, "host      ={}", host);
+			//
+			info(LOG, "port      ={}", port);
+			//
+			info(LOG, "user      ={}", user);
+			//
+			info(LOG, "password  ={}", mask(password, '*'));
+			//
+			info(LOG, "path      ={}", path);
+			//
+			info(LOG, "storePass ={}", mask(storePass, '*'));
+			//
+			info(LOG, "privateKey={}", privateKey);
+			//
+			final Map<String, Date> aliasNotAfterMap = perform(
+					testAndApply(Objects::nonNull, host, x -> HostAndPort.fromParts(x, port), null),
+					SshConstants.DEFAULT_PORT, new BasicCredentialsImpl(user, password), path,
+					testAndApply(Objects::nonNull, privateKey, File::new, null), toCharArray(storePass));
+			//
+			final int maxLength = orElse(max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
+			//
+			forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
+			//
+		} // if
+			//
+	}
+
+	private static <T, R, E extends Throwable> R testAndApply(final ObjIntPredicate<T> predicate, final T value,
+			final int integer, final ObjIntFunction<T, R> functionTrue, final ObjIntFunction<T, R> functionFalse) {
+		return predicate != null && predicate.test(value, integer) ? apply(functionTrue, value, integer)
+				: apply(functionFalse, value, integer);
+	}
+
+	private static <T, U> U apply(final ObjIntFunction<T, U> instance, final T value, final int integer) {
+		return instance != null ? instance.apply(value, integer) : null;
+	}
+
+	private static String getTextContent(final Node instance) {
+		return instance != null ? instance.getTextContent() : null;
+	}
+
+	private static Node getNamedItem(final NamedNodeMap instance, final String name) {
+		return instance != null ? instance.getNamedItem(name) : null;
+	}
+
+	private static NamedNodeMap getAttributes(final Node instance) {
+		return instance != null ? instance.getAttributes() : null;
+	}
+
+	private static Object evaluate(final XPath instance, final String string, final Object object, final QName qName)
+			throws XPathExpressionException {
+		return instance != null && object != null ? instance.evaluate(string, object, qName) : null;
 	}
 
 	private static Map<String, Date> perform(final HostAndPort hostAndPort, final int defaultPort,
