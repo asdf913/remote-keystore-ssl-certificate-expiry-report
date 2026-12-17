@@ -27,6 +27,7 @@ import java.util.stream.Stream;
 
 import javax.xml.namespace.QName;
 import javax.xml.xpath.XPath;
+import javax.xml.xpath.XPathFactory;
 
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.lang3.ArrayUtils;
@@ -410,6 +411,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				} else if (Objects.equals(parameterType, InputStream.class)) {
 					//
 					add(collection, Narcissus.allocateInstance(ByteArrayInputStream.class));
+					//
+				} else if (Objects.equals(parameterType, XPathFactory.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(getClass(XPathFactory.newInstance())));
 					//
 				} else {
 					//

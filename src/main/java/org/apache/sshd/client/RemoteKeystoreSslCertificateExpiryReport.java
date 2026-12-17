@@ -111,9 +111,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			final Document document = db != null ? db.parse(file) : null;
 			//
-			final XPathFactory xpf = XPathFactory.newInstance();
-			//
-			final XPath xp = xpf != null ? xpf.newXPath() : null;
+			final XPath xp = newXPath(XPathFactory.newInstance());
 			//
 			final NodeList nodeList = cast(NodeList.class, evaluate(xp, "/*/config", document, XPathConstants.NODESET));
 			//
@@ -219,6 +217,24 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static XPath newXPath(final XPathFactory instance) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "_featureManager")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.newXPath() : null;
+		//
 	}
 
 	private static Node item(final NodeList instance, final int index) {
