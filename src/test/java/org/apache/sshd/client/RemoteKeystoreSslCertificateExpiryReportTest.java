@@ -62,7 +62,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_CLASS, METHOD_TO_STRING, METHOD_GET_NAME, METHOD_MASK, METHOD_IS_SUCCESS,
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
-			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY, METHOD_EVALUATE = null;
+			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY, METHOD_EVALUATE, METHOD_CONTAINS_KEY = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -101,11 +101,13 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		(METHOD_EVALUATE = clz.getDeclaredMethod("evaluate", XPath.class, String.class, Object.class, QName.class))
 				.setAccessible(true);
 		//
+		(METHOD_CONTAINS_KEY = clz.getDeclaredMethod("containsKey", Map.class, Object.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, isSuccess;
+		private Boolean test, isSuccess, containsKey;
 
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
@@ -118,10 +120,18 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 			final String name = getName(method);
 			//
-			if (proxy instanceof Map && contains(Arrays.asList("put", "keySet"), name)) {
+			if (proxy instanceof Map) {
 				//
-				return null;
-				//
+				if (contains(Arrays.asList("put", "keySet"), name)) {
+					//
+					return null;
+					//
+				} else if (Objects.equals(name, "containsKey")) {
+					//
+					return containsKey;
+					//
+				} // if
+					//
 			} else if (proxy instanceof Member && Objects.equals(name, "getName")) {
 				//
 				return null;
@@ -615,6 +625,13 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		Assert.assertNull(invoke(METHOD_EVALUATE, null,
 				Reflection.newProxy(XPath.class, ObjectUtils.getIfNull(ih, IH::new)), null, null, null));
+		//
+	}
+
+	@Test
+	void testContainsKey() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_CONTAINS_KEY, null, Collections.emptyMap(), null), Boolean.FALSE);
 		//
 	}
 

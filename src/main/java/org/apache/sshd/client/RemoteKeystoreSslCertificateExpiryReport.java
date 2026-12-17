@@ -99,7 +99,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		//
 		final Map<String, String> map = toMap(args);
 		//
-		if (map != null && map.containsKey("file")) {
+		if (containsKey(map, "file")) {
 			//
 			final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
 			//
@@ -219,6 +219,10 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static boolean containsKey(final Map<?, ?> instance, final Object key) {
+		return instance != null && instance.containsKey(key);
 	}
 
 	private static <T, R> R testAndApply(final ObjIntPredicate<T> predicate, final T value, final int integer,
