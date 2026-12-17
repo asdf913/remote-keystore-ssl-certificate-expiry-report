@@ -165,7 +165,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 							max(mapToInt(
 									stream(keySet(aliasNotAfterMap = perform(hostAndPort, SshConstants.DEFAULT_PORT,
 											basicCredentialsProvider,
-											getTextContent(getNamedItem(getAttributes(paths.item(j)), "value")),
+											getTextContent(getNamedItem(getAttributes(paths.item(j)), VALUE)),
 											privateKey,
 											toCharArray(getTextContent(
 													getNamedItem(getAttributes(paths.item(j)), "storePass")))))),
