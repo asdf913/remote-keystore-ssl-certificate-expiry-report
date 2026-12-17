@@ -26,6 +26,9 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import javax.xml.namespace.QName;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathFactory;
 
@@ -51,6 +54,7 @@ import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
+import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -64,7 +68,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_CLASS, METHOD_TO_STRING, METHOD_GET_NAME, METHOD_MASK, METHOD_IS_SUCCESS,
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
-			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY, METHOD_EVALUATE, METHOD_CONTAINS_KEY = null;
+			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY, METHOD_EVALUATE, METHOD_CONTAINS_KEY,
+			METHOD_PARSE = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -104,6 +109,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				.setAccessible(true);
 		//
 		(METHOD_CONTAINS_KEY = clz.getDeclaredMethod("containsKey", Map.class, Object.class)).setAccessible(true);
+		//
+		(METHOD_PARSE = clz.getDeclaredMethod("parse", DocumentBuilder.class, File.class)).setAccessible(true);
 		//
 	}
 
@@ -416,6 +423,13 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					//
 					add(collection, Narcissus.allocateInstance(getClass(XPathFactory.newInstance())));
 					//
+				} else if (Objects.equals(parameterType, DocumentBuilder.class)) {
+					//
+					final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+					//
+					add(collection,
+							Narcissus.allocateInstance(getClass(dbf != null ? dbf.newDocumentBuilder() : null)));
+					//
 				} else {
 					//
 					add(collection, Narcissus.allocateInstance(parameterType));
@@ -658,6 +672,15 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	void testContainsKey() throws IllegalAccessException, InvocationTargetException {
 		//
 		Assert.assertEquals(invoke(METHOD_CONTAINS_KEY, null, Collections.emptyMap(), null), Boolean.FALSE);
+		//
+	}
+
+	@Test
+	void testParse() throws IllegalAccessException, InvocationTargetException, ParserConfigurationException {
+		//
+		final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+		//
+		Assert.assertNull(invoke(METHOD_PARSE, null, dbf != null ? dbf.newDocumentBuilder() : null, null));
 		//
 	}
 

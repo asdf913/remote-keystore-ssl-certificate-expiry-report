@@ -84,6 +84,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import org.xml.sax.SAXException;
 
 import com.google.common.net.HostAndPort;
 
@@ -103,13 +104,11 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
 			//
-			final DocumentBuilder db = dbf != null ? dbf.newDocumentBuilder() : null;
-			//
 			final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
 			//
 			info(LOG, "file={}", file != null ? file.getAbsolutePath() : null);
 			//
-			final Document document = db != null ? db.parse(file) : null;
+			final Document document = parse(dbf != null ? dbf.newDocumentBuilder() : null, file);
 			//
 			final XPath xp = newXPath(XPathFactory.newInstance());
 			//
@@ -217,6 +216,10 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static Document parse(final DocumentBuilder instance, final File file) throws SAXException, IOException {
+		return instance != null && file != null && file.getPath() != null ? instance.parse(file) : null;
 	}
 
 	private static XPath newXPath(final XPathFactory instance) {
