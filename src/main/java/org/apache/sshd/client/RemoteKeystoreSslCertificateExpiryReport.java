@@ -131,9 +131,9 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			Map<String, Date> aliasNotAfterMap = null;
 			//
-			for (int i = 0; nodeList != null && i < nodeList.getLength(); i++) {
+			for (int i = 0; i < getLength(nodeList); i++) {
 				//
-				if ((node = nodeList.item(i)) == null) {
+				if ((node = item(nodeList, i)) == null) {
 					//
 					continue;
 					//
@@ -159,16 +159,16 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 				paths = cast(NodeList.class, evaluate(xp, "*/path", node, XPathConstants.NODESET));
 				//
-				for (int j = 0; paths != null && j < paths.getLength(); j++) {
+				for (int j = 0; j < getLength(paths); j++) {
 					//
 					final int maxLength = orElse(
 							max(mapToInt(
 									stream(keySet(aliasNotAfterMap = perform(hostAndPort, SshConstants.DEFAULT_PORT,
 											basicCredentialsProvider,
-											getTextContent(getNamedItem(getAttributes(paths.item(j)), VALUE)),
+											getTextContent(getNamedItem(getAttributes(node = item(paths, j)), VALUE)),
 											privateKey,
-											toCharArray(getTextContent(
-													getNamedItem(getAttributes(paths.item(j)), "storePass")))))),
+											toCharArray(
+													getTextContent(getNamedItem(getAttributes(node), "storePass")))))),
 									StringUtils::length)),
 							0);
 					//
@@ -219,6 +219,14 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static Node item(final NodeList instance, final int index) {
+		return instance != null ? instance.item(index) : null;
+	}
+
+	private static int getLength(final NodeList instance) {
+		return instance != null ? instance.getLength() : 0;
 	}
 
 	private static boolean containsKey(final Map<?, ?> instance, final Object key) {

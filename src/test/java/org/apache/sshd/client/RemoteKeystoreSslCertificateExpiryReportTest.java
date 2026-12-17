@@ -52,6 +52,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 import com.google.common.net.HostAndPort;
 import com.google.common.reflect.Reflection;
@@ -108,6 +109,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	private static class IH implements InvocationHandler {
 
 		private Boolean test, isSuccess, containsKey;
+
+		private Integer length;
 
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
@@ -223,6 +226,18 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 				return null;
 				//
+			} else if (proxy instanceof NodeList) {
+				//
+				if (Objects.equals(name, "getLength")) {
+					//
+					return length;
+					//
+				} else if (Objects.equals(name, "item")) {
+					//
+					return null;
+					//
+				} // if
+					//
 			} // if
 				//
 			throw new Throwable(name);
@@ -362,9 +377,15 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 								//
 							} // if
 								//
-							if (Objects.equals(f.getType(), Boolean.class)) {
+							final Class<?> type = f.getType();
+							//
+							if (Objects.equals(type, Boolean.class)) {
 								//
 								Narcissus.setField(ih, f, Boolean.TRUE);
+								//
+							} else if (Objects.equals(type, Integer.class)) {
+								//
+								Narcissus.setField(ih, f, Integer.valueOf(0));
 								//
 							} // if
 								//
