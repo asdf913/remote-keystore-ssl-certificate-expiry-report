@@ -113,15 +113,22 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		//
 		info(LOG, "privateKey={}", privateKey);
 		//
-		perform(testAndApply(Objects::nonNull, host, x -> HostAndPort.fromParts(x, port), null),
+		final Map<String, Date> aliasNotAfterMap = perform(
+				testAndApply(Objects::nonNull, host, x -> HostAndPort.fromParts(x, port), null),
 				SshConstants.DEFAULT_PORT, new BasicCredentialsImpl(user, password), path,
 				testAndApply(Objects::nonNull, privateKey, File::new, null), toCharArray(storePass));
 		//
+		final int maxLength = orElse(max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
+		//
+		forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
+		//
 	}
 
-	private static void perform(final HostAndPort hostAndPort, final int defaultPort,
+	private static Map<String, Date> perform(final HostAndPort hostAndPort, final int defaultPort,
 			final BasicCredentialsProvider basicCredentialsProvider, final String path, final File privateKey,
 			final char[] storePass) throws Exception {
+		//
+		Map<String, Date> aliasNotAfterMap = null;
 		//
 		try (final SshClient sshClient = SshClient.setUpDefaultClient()) {
 			//
@@ -160,7 +167,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						//
 						info(LOG, "{} is not exist", path);
 						//
-						return;
+						return null;
 						//
 					} // if
 						//
@@ -177,7 +184,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 							//
 							info(LOG, "{} is not a regular file", path);
 							//
-							return;
+							return null;
 							//
 						} // if
 							//
@@ -189,7 +196,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						//
 						info(LOG, "{} is not a valid keystore", path);
 						//
-						return;
+						return null;
 						//
 					} // if
 						//
@@ -210,8 +217,6 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						//
 						Date notAfter, date = null;
 						//
-						Map<String, Date> aliasNotAfterMap = null;
-						//
 						for (int i = 0; i < IterableUtils.size(aliases); i++) {
 							//
 							if ((notAfter = getNotAfter(cast(X509Certificate.class,
@@ -228,11 +233,6 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 							//
 						} // for
 							//
-						final int maxLength = orElse(
-								max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
-						//
-						forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
-						//
 					} // try
 						//
 				} // try
@@ -241,6 +241,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 		} // try
 			//
+		return aliasNotAfterMap;
+		//
 	}
 
 	private static boolean hasPort(final HostAndPort instance) {
