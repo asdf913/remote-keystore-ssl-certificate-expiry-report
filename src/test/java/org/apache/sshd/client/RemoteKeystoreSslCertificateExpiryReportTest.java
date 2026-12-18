@@ -767,8 +767,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	}
 
 	@Test
-	void testProcess() throws IllegalAccessException, InvocationTargetException, TemplateNotFoundException,
-			MalformedTemplateNameException, ParseException, IOException {
+	void testProcess() throws IllegalAccessException, InvocationTargetException, IOException {
 		//
 		final Configuration configuration = new Configuration(Configuration.getVersion());
 		//
