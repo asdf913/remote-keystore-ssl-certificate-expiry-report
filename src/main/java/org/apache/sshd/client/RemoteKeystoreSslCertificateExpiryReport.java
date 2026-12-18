@@ -177,6 +177,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			char[] storePass;
 			//
+			Item item;
+			//
 			for (int i = 0; i < getLength(nodeList); i++) {
 				//
 				if ((node = item(nodeList, i)) == null) {
@@ -235,27 +237,23 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						//
 					}), Collectors.toList());
 					//
-					if (tempItemList != null && tempItemList.iterator() != null) {
+					for (int k = 0; k < IterableUtils.size(tempItemList); k++) {
 						//
-						for (final Item item : tempItemList) {
+						if ((item = IterableUtils.get(tempItemList, k)) == null) {
 							//
-							if (item == null) {
-								//
-								continue;
-								//
-							} // if
-								//
-							item.hostAndPort = hostAndPort;
+							continue;
 							//
-							item.path = path;
+						} // if
 							//
-							item.storePass = storePass;
-							//
-							add(items = ObjectUtils.getIfNull(items, ArrayList::new), item);
-							//
-						} // for
-							//
-					} // if
+						item.hostAndPort = hostAndPort;
+						//
+						item.path = path;
+						//
+						item.storePass = storePass;
+						//
+						add(items = ObjectUtils.getIfNull(items, ArrayList::new), item);
+						//
+					} // for
 						//
 				} // for
 					//
