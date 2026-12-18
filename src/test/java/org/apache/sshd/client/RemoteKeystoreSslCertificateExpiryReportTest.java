@@ -490,6 +490,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					//
 					add(collection, Narcissus.allocateInstance(StringWriter.class));
 					//
+				} else if (Objects.equals(parameterType, DocumentBuilderFactory.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(getClass(DocumentBuilderFactory.newInstance())));
+					//
 				} else {
 					//
 					add(collection, Narcissus.allocateInstance(parameterType));

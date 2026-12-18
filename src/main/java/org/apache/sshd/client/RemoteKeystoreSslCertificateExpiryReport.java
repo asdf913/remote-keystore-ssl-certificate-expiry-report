@@ -49,6 +49,7 @@ import java.util.stream.Stream;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathExpressionException;
@@ -145,13 +146,11 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		//
 		if (containsKey(map, "file")) {
 			//
-			final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
-			//
 			final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
 			//
 			info(LOG, "file={}", file != null ? file.getAbsolutePath() : null);
 			//
-			final Document document = parse(dbf != null ? dbf.newDocumentBuilder() : null, file);
+			final Document document = parse(newDocumentBuilder(DocumentBuilderFactory.newInstance()), file);
 			//
 			final XPath xp = newXPath(XPathFactory.newInstance());
 			//
@@ -329,6 +328,25 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static DocumentBuilder newDocumentBuilder(final DocumentBuilderFactory instance)
+			throws ParserConfigurationException {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "fSecurityManager")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.newDocumentBuilder() : null;
+		//
 	}
 
 	private static <T> void forEach(final Iterable<T> instance, final Consumer<T> consumer) {
