@@ -127,7 +127,10 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		@Note("Path")
 		private String path;
 
-		private String name, command;
+		@Note("Name")
+		private String name;
+
+		private String command;
 
 		private Date expiryDate;
 
