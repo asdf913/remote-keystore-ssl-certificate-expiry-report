@@ -6,6 +6,10 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Writer;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.reflect.Field;
 import java.lang.reflect.Member;
 import java.lang.reflect.Proxy;
@@ -114,7 +118,16 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 
 		private HostAndPort hostAndPort;
 
-		private String path, name, command;
+		@Target(ElementType.FIELD)
+		@Retention(RetentionPolicy.RUNTIME)
+		private @interface Note {
+			String value();
+		}
+
+		@Note("Path")
+		private String path;
+
+		private String name, command;
 
 		private Date expiryDate;
 
