@@ -512,7 +512,9 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name, "filter"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Predicate.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "getCommand"),
-							Arrays.equals(parameterTypes, new Class<?>[] { CLASS_ITEM }))) {
+							Arrays.equals(parameterTypes, new Class<?>[] { CLASS_ITEM }))
+					|| Boolean.logicalAnd(Objects.equals(name, "toItem"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Entry.class }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//

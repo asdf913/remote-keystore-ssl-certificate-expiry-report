@@ -218,23 +218,9 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 					//
 					forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
 					//
-					tempItemList = collect(map(stream(entrySet(aliasNotAfterMap)), x -> {
-						//
-						if (x == null) {
-							//
-							return null;
-							//
-						} // if
-							//
-						final Item temp = new Item();
-						//
-						temp.name = getKey(x);
-						//
-						temp.expiryDate = getValue(x);
-						//
-						return temp;
-						//
-					}), Collectors.toList());
+					tempItemList = collect(
+							map(stream(entrySet(aliasNotAfterMap)), RemoteKeystoreSslCertificateExpiryReport::toItem),
+							Collectors.toList());
 					//
 					for (int k = 0; k < IterableUtils.size(tempItemList); k++) {
 						//
@@ -328,6 +314,24 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static Item toItem(final Entry<String, Date> instance) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Item item = new Item();
+		//
+		item.name = getKey(instance);
+		//
+		item.expiryDate = getValue(instance);
+		//
+		return item;
+		//
 	}
 
 	private static String getAbsolutePath(final File instance) {
