@@ -21,12 +21,12 @@
 		];
 
     	const columnDefs=[
-			{field:"host",headerName:"Host",enableFilterHandlers:true,maxWidth:100}
-		   ,{field:"port",headerName:"Port",enableFilterHandlers:true,maxWidth:85}
-		   ,{field:"path",headerName:"Path",enableFilterHandlers:true}
+			{field:"host",headerName:"Host",enableFilterHandlers:true,maxWidth:125}
+		   ,{field:"port",headerName:"Port",enableFilterHandlers:true,maxWidth:83}
+		   ,{field:"path",headerName:"Path",enableFilterHandlers:true,maxWidth:344}
 		   ,{field:"name",headerName:"Name",enableFilterHandlers:true}
-		   ,{field:"nameEndsWithJDK",headerName:"Name ends with JDK",maxWidth:210}
-		   ,{field:"expiryDate",headerName:"expiryDate",enableFilterHandlers:true,maxWidth:140}
+		   ,{field:"nameEndsWithJDK",headerName:"Name ends with JDK",maxWidth:188}
+		   ,{field:"expiryDate",headerName:"expiryDate",enableFilterHandlers:true,maxWidth:126}
 		   ,{field:"command",headerName:"Command",editable:true}
     	];
 
