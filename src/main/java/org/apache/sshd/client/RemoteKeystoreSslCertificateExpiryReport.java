@@ -2,8 +2,10 @@ package org.apache.sshd.client;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Writer;
 import java.lang.reflect.Field;
 import java.lang.reflect.Member;
 import java.lang.reflect.Proxy;
@@ -20,15 +22,18 @@ import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collector;
@@ -88,6 +93,13 @@ import org.xml.sax.SAXException;
 
 import com.google.common.net.HostAndPort;
 
+import freemarker.cache.ClassTemplateLoader;
+import freemarker.ext.beans.BeansWrapper;
+import freemarker.template.Configuration;
+import freemarker.template.DefaultObjectWrapperBuilder;
+import freemarker.template.Template;
+import freemarker.template.TemplateHashModel;
+import freemarker.template.Version;
 import io.github.toolfactory.narcissus.Narcissus;
 
 public class RemoteKeystoreSslCertificateExpiryReport {
@@ -95,6 +107,18 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 	private static final Logger LOG = LoggerFactory.getLogger(RemoteKeystoreSslCertificateExpiryReport.class);
 
 	private static final String VALUE = "value";
+
+	private static class Item {
+
+		private HostAndPort hostAndPort;
+
+		private String path, name, command;
+
+		private Date expiryDate;
+
+		private char[] storePass;
+
+	}
 
 	public static void main(final String[] args) throws Exception {
 		//
@@ -128,6 +152,12 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			Map<String, Date> aliasNotAfterMap = null;
 			//
+			List<Item> items = null, tempItemList = null;
+			//
+			String path;
+			//
+			char[] storePass;
+			//
 			for (int i = 0; i < getLength(nodeList); i++) {
 				//
 				if ((node = item(nodeList, i)) == null) {
@@ -157,22 +187,119 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 				//
 				for (int j = 0; j < getLength(paths); j++) {
 					//
-					final int maxLength = orElse(
-							max(mapToInt(
-									stream(keySet(aliasNotAfterMap = perform(hostAndPort, SshConstants.DEFAULT_PORT,
-											basicCredentialsProvider,
-											getTextContent(getNamedItem(getAttributes(node = item(paths, j)), VALUE)),
-											privateKey,
-											toCharArray(
-													getTextContent(getNamedItem(getAttributes(node), "storePass")))))),
-									StringUtils::length)),
-							0);
+					final int maxLength = orElse(max(mapToInt(
+							stream(keySet(aliasNotAfterMap = perform(hostAndPort, SshConstants.DEFAULT_PORT,
+									basicCredentialsProvider,
+									path = getTextContent(getNamedItem(getAttributes(node = item(paths, j)), VALUE)),
+									privateKey,
+									storePass = toCharArray(
+											getTextContent(getNamedItem(getAttributes(node), "storePass")))))),
+							StringUtils::length)), 0);
 					//
 					forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
 					//
+					tempItemList = collect(map(stream(entrySet(aliasNotAfterMap)), x -> {
+						//
+						if (x == null) {
+							//
+							return null;
+							//
+						} // if
+							//
+						final Item temp = new Item();
+						//
+						temp.name = getKey(x);
+						//
+						temp.expiryDate = getValue(x);
+						//
+						return temp;
+						//
+					}), Collectors.toList());
+					//
+					if (tempItemList != null && tempItemList.iterator() != null) {
+						//
+						for (final Item item : tempItemList) {
+							//
+							if (item == null) {
+								//
+								continue;
+								//
+							} // if
+								//
+							item.hostAndPort = hostAndPort;
+							//
+							item.path = path;
+							//
+							item.storePass = storePass;
+							//
+							add(items = ObjectUtils.getIfNull(items, ArrayList::new), item);
+							//
+						} // for
+							//
+					} // if
+						//
 				} // for
 					//
 			} // for
+				//
+			if (items != null && items.iterator() != null) {
+				//
+				for (final Item item : items) {
+					//
+					if (item == null) {
+						//
+						continue;
+						//
+					} // if
+						//
+					final char[] cs = item.storePass;
+					//
+					if (cs != null) {
+						//
+						item.command = String.format(
+								"keytool -delete -keystore \"%1$s\" -alias \"%2$s\" -storepass \"%3$s\"", item.path,
+								item.name, new String(cs));
+						//
+					} else {
+						//
+						item.command = String.format("keytool -delete -keystore \"%1$s\" -alias \"%2$s\"", item.path,
+								item.name);
+						//
+					} // if
+						//
+				} // for
+					//
+			} // if
+				//
+			final Version version = Configuration.VERSION_2_3_35;
+			//
+			final Configuration configuration = new Configuration(version);
+			//
+			configuration
+					.setTemplateLoader(new ClassTemplateLoader(RemoteKeystoreSslCertificateExpiryReport.class, "/"));
+			//
+			final Template template = configuration.getTemplate("/report.ftl");
+			//
+			if (template != null) {
+				//
+				try (final Writer writer = !isTestMode()
+						? new FileWriter(new File("ReportKeystoreSslCertificateExpiryReport.html"))
+						: null) {
+					//
+					final Map<String, Object> temp = new LinkedHashMap<>(Collections.singletonMap("statics",
+							getStaticModels(new DefaultObjectWrapperBuilder(version).build())));
+					//
+					put(temp, "items", items);
+					//
+					if (writer != null) {
+						//
+						template.process(temp, writer);
+						//
+					} // if
+						//
+				} // try
+					//
+			} // if
 				//
 		} else {
 			//
@@ -215,6 +342,33 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static boolean isTestMode() {
+		try {
+			return Class.forName("org.testng.annotations.Test") != null;
+		} catch (final ClassNotFoundException e) {
+			return false;
+		}
+	}
+
+	private static TemplateHashModel getStaticModels(final BeansWrapper instance) {
+		return instance != null ? instance.getStaticModels() : null;
+	}
+
+	private static <E> void add(final Collection<E> instance, final E item) {
+		if (instance != null) {
+			instance.add(item);
+		}
+	}
+
+	private static <T, R> Stream<R> map(final Stream<T> instance, final Function<? super T, ? extends R> mapper) {
+		return instance != null && (mapper != null || Proxy.isProxyClass(instance.getClass())) ? instance.map(mapper)
+				: null;
+	}
+
+	private static <K, V> Set<Entry<K, V>> entrySet(final Map<K, V> instance) {
+		return instance != null ? instance.entrySet() : null;
 	}
 
 	private static Document parse(final DocumentBuilder instance, final File file) throws SAXException, IOException {

@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collector;
 import java.util.stream.IntStream;
@@ -67,8 +68,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 
 	private static Method METHOD_GET_CLASS, METHOD_TO_STRING, METHOD_GET_NAME, METHOD_MASK, METHOD_IS_SUCCESS,
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
-			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY, METHOD_EVALUATE, METHOD_CONTAINS_KEY,
-			METHOD_PARSE = null;
+			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY, METHOD_EVALUATE, METHOD_CONTAINS_KEY, METHOD_PARSE,
+			METHOD_MAP, METHOD_ADD = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -111,11 +112,15 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_PARSE = clz.getDeclaredMethod("parse", DocumentBuilder.class, File.class)).setAccessible(true);
 		//
+		(METHOD_MAP = clz.getDeclaredMethod("map", Stream.class, Function.class)).setAccessible(true);
+		//
+		(METHOD_ADD = clz.getDeclaredMethod("add", Collection.class, Object.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, isSuccess, containsKey;
+		private Boolean test, isSuccess, containsKey, add;
 
 		private Integer length;
 
@@ -132,7 +137,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			//
 			if (proxy instanceof Map) {
 				//
-				if (contains(Arrays.asList("put", "keySet"), name)) {
+				if (contains(Arrays.asList("put", "keySet", "entrySet"), name)) {
 					//
 					return null;
 					//
@@ -162,7 +167,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 			} else if (proxy instanceof Stream) {
 				//
-				if (contains(Arrays.asList("collect", "mapToInt"), name)) {
+				if (contains(Arrays.asList("collect", "mapToInt", "map"), name)) {
 					//
 					return null;
 					//
@@ -172,10 +177,18 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					//
 				} // if
 					//
-			} else if (proxy instanceof Collection && Objects.equals(name, "stream")) {
+			} else if (proxy instanceof Collection) {
 				//
-				return null;
-				//
+				if (Objects.equals(name, "stream")) {
+					//
+					return null;
+					//
+				} else if (Objects.equals(name, "add")) {
+					//
+					return add;
+					//
+				} // if
+					//
 			} else if (proxy instanceof ClientSession
 					&& contains(Arrays.asList("auth", "executeRemoteCommand"), "auth")) {
 				//
@@ -263,7 +276,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	}
 
 	@Test
-	private void testNull() {
+	private void testNull() throws Throwable {
 		//
 		final Method[] ms = RemoteKeystoreSslCertificateExpiryReport.class.getDeclaredMethods();
 		//
@@ -506,9 +519,11 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		}
 	}
 
-	private static <E> void add(final Collection<E> instance, final E item) {
-		if (instance != null) {
-			instance.add(item);
+	private static <E> void add(final Collection<E> instance, final E item) throws Throwable {
+		try {
+			invoke(METHOD_ADD, null, instance, item);
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
 		}
 	}
 
@@ -680,6 +695,16 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
 		//
 		Assert.assertNull(invoke(METHOD_PARSE, null, dbf != null ? dbf.newDocumentBuilder() : null, null));
+		//
+	}
+
+	@Test
+	void testMap() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertNull(invoke(METHOD_MAP, null, Stream.empty(), null));
+		//
+		Assert.assertNull(
+				invoke(METHOD_MAP, null, Reflection.newProxy(Stream.class, ObjectUtils.getIfNull(ih, IH::new)), null));
 		//
 	}
 
