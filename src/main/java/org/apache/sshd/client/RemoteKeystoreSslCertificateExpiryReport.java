@@ -244,15 +244,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 					//
 			} // for
 				//
-			forEach(items, x -> {
-				//
-				if (x != null) {
-					//
-					x.command = getCommand(x);
-					//
-				} // if
-					//
-			});
+			forEach(items, RemoteKeystoreSslCertificateExpiryReport::setCommand);
 			//
 			final Version version = Configuration.VERSION_2_3_35;
 			//
@@ -311,6 +303,16 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			final int maxLength = orElse(max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
 			//
 			forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
+			//
+		} // if
+			//
+	}
+
+	private static void setCommand(final Item instance) {
+		//
+		if (instance != null) {
+			//
+			instance.command = getCommand(instance);
 			//
 		} // if
 			//
