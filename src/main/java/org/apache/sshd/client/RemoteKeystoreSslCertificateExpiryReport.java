@@ -136,23 +136,22 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 					//
 				} // if
 					//
-				privateKey = testAndApply(Objects::nonNull,
-						MapUtils.getObject(map, getTextContent(getNamedItem(attributes, "privateKey"))), File::new,
-						null);
-				//
-				info(LOG, "host={}",
+				info(LOG, "host      ={}",
 						getHost(hostAndPort = testAndApply((a, b) -> a != null,
 								getTextContent(getNamedItem(attributes = getAttributes(node), "host")),
 								NumberUtils.toInt(getTextContent(getNamedItem(attributes, "port")),
 										SshConstants.DEFAULT_PORT),
 								HostAndPort::fromParts, (a, b) -> HostAndPort.fromHost(a))));
 				//
-				info(LOG, "port={}", getPort(hostAndPort, SshConstants.DEFAULT_PORT));
+				info(LOG, "port      ={}", getPort(hostAndPort, SshConstants.DEFAULT_PORT));
 				//
-				info(LOG, "user={}",
+				info(LOG, "user      ={}",
 						getUsername(basicCredentialsProvider = new BasicCredentialsImpl(
 								getTextContent(getNamedItem(attributes, "user")),
 								getTextContent(getNamedItem(attributes, "password")))));
+				//
+				info(LOG, "privateKey={}", privateKey = testAndApply(Objects::nonNull,
+						getTextContent(getNamedItem(attributes, "privateKey")), File::new, null));
 				//
 				paths = cast(NodeList.class, evaluate(xp, "*/path", node, XPathConstants.NODESET));
 				//
