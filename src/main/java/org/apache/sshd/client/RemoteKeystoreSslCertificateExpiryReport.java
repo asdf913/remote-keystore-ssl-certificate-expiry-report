@@ -148,7 +148,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
 			//
-			info(LOG, "file={}", file != null ? file.getAbsolutePath() : null);
+			info(LOG, "file={}", getAbsolutePath(file));
 			//
 			final Document document = parse(newDocumentBuilder(DocumentBuilderFactory.newInstance()), file);
 			//
@@ -328,6 +328,10 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static String getAbsolutePath(final File instance) {
+		return instance != null && instance.getPath() != null ? instance.getAbsolutePath() : null;
 	}
 
 	private static DocumentBuilder newDocumentBuilder(final DocumentBuilderFactory instance)
