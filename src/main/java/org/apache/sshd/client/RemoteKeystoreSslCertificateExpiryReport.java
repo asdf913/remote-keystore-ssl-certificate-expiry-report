@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
@@ -58,6 +59,7 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.FailableConsumer;
 import org.apache.commons.lang3.function.FailableFunction;
+import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -282,9 +284,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			if (template != null) {
 				//
-				try (final Writer writer = !isTestMode()
-						? new FileWriter(new File("ReportKeystoreSslCertificateExpiryReport.html"))
-						: null) {
+				try (final Writer writer = testAndGet(!isTestMode(),
+						() -> new FileWriter(new File("ReportKeystoreSslCertificateExpiryReport.html")))) {
 					//
 					final Map<String, Object> temp = new LinkedHashMap<>(Collections.singletonMap("statics",
 							getStaticModels(new DefaultObjectWrapperBuilder(version).build())));
@@ -342,6 +343,11 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static <T, E extends Exception> T testAndGet(final boolean condition, final FailableSupplier<T, E> supplier)
+			throws E {
+		return condition && supplier != null ? supplier.get() : null;
 	}
 
 	private static boolean isTestMode() {
