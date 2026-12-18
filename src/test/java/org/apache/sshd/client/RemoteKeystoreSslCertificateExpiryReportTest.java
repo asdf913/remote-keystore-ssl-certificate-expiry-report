@@ -81,7 +81,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
 			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY4, METHOD_TEST_AND_APPLY5, METHOD_EVALUATE,
 			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP, METHOD_ADD, METHOD_PROCESS, METHOD_FILTER,
-			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH = null;
+			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -148,6 +148,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_FOR_EACH = clz.getDeclaredMethod("forEach", Iterable.class, Consumer.class)).setAccessible(true);
 		//
+		(METHOD_GET_ITEMS = clz.getDeclaredMethod("getItems", NodeList.class, XPath.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
@@ -155,6 +157,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		private Boolean test, isSuccess, containsKey, add;
 
 		private Integer length;
+
+		private Node item;
+
+		private Object evaluate;
 
 		@Override
 		public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
@@ -272,7 +278,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 			} else if (proxy instanceof XPath && Objects.equals(name, "evaluate")) {
 				//
-				return null;
+				return evaluate;
 				//
 			} else if (proxy instanceof NamedNodeMap && Objects.equals(name, "getNamedItem")) {
 				//
@@ -286,7 +292,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					//
 				} else if (Objects.equals(name, "item")) {
 					//
-					return null;
+					return item;
 					//
 				} // if
 					//
@@ -841,6 +847,31 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				Reflection.newProxy(Consumer.class, ih = ObjectUtils.getIfNull(ih, IH::new))));
 		//
 		Assert.assertNull(invoke(METHOD_FOR_EACH, null, Reflection.newProxy(Iterable.class, ih), null));
+		//
+	}
+
+	@Test
+	void testGetItems() throws IllegalAccessException, InvocationTargetException {
+		//
+		if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
+			//
+			ih.length = Integer.valueOf(1);
+			//
+		} // if
+			//
+		final NodeList nodeList = Reflection.newProxy(NodeList.class, ih);
+		//
+		Assert.assertNull(invoke(METHOD_GET_ITEMS, null, nodeList, null));
+		//
+		if (ih != null) {
+			//
+			ih.item = Reflection.newProxy(Node.class, ih);
+			//
+			ih.evaluate = nodeList;
+			//
+		} // if
+			//
+		Assert.assertNull(invoke(METHOD_GET_ITEMS, null, nodeList, Reflection.newProxy(XPath.class, ih)));
 		//
 	}
 

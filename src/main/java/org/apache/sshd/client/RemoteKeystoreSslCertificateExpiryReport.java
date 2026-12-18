@@ -156,94 +156,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			final NodeList nodeList = cast(NodeList.class, evaluate(xp, "/*/config", document, XPathConstants.NODESET));
 			//
-			Node node = null;
+			final List<Item> items = getItems(nodeList, xp);
 			//
-			NamedNodeMap attributes = null;
-			//
-			NodeList paths = null;
-			//
-			HostAndPort hostAndPort = null;
-			//
-			BasicCredentialsProvider basicCredentialsProvider = null;
-			//
-			File privateKey = null;
-			//
-			Map<String, Date> aliasNotAfterMap = null;
-			//
-			List<Item> items = null, tempItemList = null;
-			//
-			String path;
-			//
-			char[] storePass;
-			//
-			Item item;
-			//
-			for (int i = 0; i < getLength(nodeList); i++) {
-				//
-				if ((node = item(nodeList, i)) == null) {
-					//
-					continue;
-					//
-				} // if
-					//
-				info(LOG, "host      ={}",
-						getHost(hostAndPort = testAndApply((a, b) -> a != null,
-								getTextContent(getNamedItem(attributes = getAttributes(node), "host")),
-								NumberUtils.toInt(getTextContent(getNamedItem(attributes, "port")),
-										SshConstants.DEFAULT_PORT),
-								HostAndPort::fromParts, (a, b) -> HostAndPort.fromHost(a))));
-				//
-				info(LOG, "port      ={}", getPort(hostAndPort, SshConstants.DEFAULT_PORT));
-				//
-				info(LOG, "user      ={}",
-						getUsername(basicCredentialsProvider = new BasicCredentialsImpl(
-								getTextContent(getNamedItem(attributes, "user")),
-								getTextContent(getNamedItem(attributes, "password")))));
-				//
-				info(LOG, "privateKey={}", privateKey = testAndApply(Objects::nonNull,
-						getTextContent(getNamedItem(attributes, "privateKey")), File::new, null));
-				//
-				paths = cast(NodeList.class, evaluate(xp, "*/path", node, XPathConstants.NODESET));
-				//
-				for (int j = 0; j < getLength(paths); j++) {
-					//
-					final int maxLength = orElse(max(mapToInt(
-							stream(keySet(aliasNotAfterMap = perform(hostAndPort, SshConstants.DEFAULT_PORT,
-									basicCredentialsProvider,
-									path = getTextContent(getNamedItem(getAttributes(node = item(paths, j)), VALUE)),
-									privateKey,
-									storePass = toCharArray(
-											getTextContent(getNamedItem(getAttributes(node), "storePass")))))),
-							StringUtils::length)), 0);
-					//
-					forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
-					//
-					tempItemList = collect(
-							map(stream(entrySet(aliasNotAfterMap)), RemoteKeystoreSslCertificateExpiryReport::toItem),
-							Collectors.toList());
-					//
-					for (int k = 0; k < IterableUtils.size(tempItemList); k++) {
-						//
-						if ((item = IterableUtils.get(tempItemList, k)) == null) {
-							//
-							continue;
-							//
-						} // if
-							//
-						item.hostAndPort = hostAndPort;
-						//
-						item.path = path;
-						//
-						item.storePass = storePass;
-						//
-						add(items = ObjectUtils.getIfNull(items, ArrayList::new), item);
-						//
-					} // for
-						//
-				} // for
-					//
-			} // for
-				//
 			forEach(items, RemoteKeystoreSslCertificateExpiryReport::setCommand);
 			//
 			final Version version = Configuration.VERSION_2_3_35;
@@ -306,6 +220,105 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static List<Item> getItems(final NodeList nodeList, final XPath xp) throws Exception {
+		//
+		Node node = null;
+		//
+		HostAndPort hostAndPort = null;
+		//
+		NamedNodeMap attributes = null;
+		//
+		BasicCredentialsProvider basicCredentialsProvider = null;
+		//
+		File privateKey = null;
+		//
+		NodeList paths = null;
+		//
+		String path = null;
+		//
+		char[] storePass = null;
+		//
+		Map<String, Date> aliasNotAfterMap = null;
+		//
+		List<Item> items = null, tempItemList = null;
+		//
+		Item item;
+		//
+		for (int i = 0; i < getLength(nodeList); i++) {
+			//
+			if ((node = item(nodeList, i)) == null) {
+				//
+				continue;
+				//
+			} // if
+				//
+			info(LOG, "host      ={}",
+					getHost(hostAndPort = testAndApply((a, b) -> a != null,
+							getTextContent(getNamedItem(attributes = getAttributes(node), "host")),
+							NumberUtils.toInt(getTextContent(getNamedItem(attributes, "port")),
+									SshConstants.DEFAULT_PORT),
+							HostAndPort::fromParts,
+							(a, b) -> testAndApply(Objects::nonNull, a, HostAndPort::fromHost, null))));
+			//
+			info(LOG, "port      ={}", getPort(hostAndPort, SshConstants.DEFAULT_PORT));
+			//
+			info(LOG, "user      ={}",
+					getUsername(basicCredentialsProvider = new BasicCredentialsImpl(
+							getTextContent(getNamedItem(attributes, "user")),
+							getTextContent(getNamedItem(attributes, "password")))));
+			//
+			info(LOG, "privateKey={}", privateKey = testAndApply(Objects::nonNull,
+					getTextContent(getNamedItem(attributes, "privateKey")), File::new, null));
+			//
+			paths = cast(NodeList.class, evaluate(xp, "*/path", node, XPathConstants.NODESET));
+			//
+			for (int j = 0; j < getLength(paths); j++) {
+				//
+				final int maxLength = orElse(
+						max(mapToInt(
+								stream(keySet(
+										aliasNotAfterMap = perform(hostAndPort, SshConstants.DEFAULT_PORT,
+												basicCredentialsProvider,
+												path = getTextContent(
+														getNamedItem(getAttributes(node = item(paths, j)), VALUE)),
+												privateKey,
+												storePass = toCharArray(getTextContent(
+														getNamedItem(getAttributes(node), "storePass")))))),
+								StringUtils::length)),
+						0);
+				//
+				forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
+				//
+				tempItemList = collect(
+						map(stream(entrySet(aliasNotAfterMap)), RemoteKeystoreSslCertificateExpiryReport::toItem),
+						Collectors.toList());
+				//
+				for (int k = 0; k < IterableUtils.size(tempItemList); k++) {
+					//
+					if ((item = IterableUtils.get(tempItemList, k)) == null) {
+						//
+						continue;
+						//
+					} // if
+						//
+					item.hostAndPort = hostAndPort;
+					//
+					item.path = path;
+					//
+					item.storePass = storePass;
+					//
+					add(items = ObjectUtils.getIfNull(items, ArrayList::new), item);
+					//
+				} // for
+					//
+			} // for
+				//
+		} // for
+			//
+		return items;
+		//
 	}
 
 	private static void setCommand(final Item instance) {
