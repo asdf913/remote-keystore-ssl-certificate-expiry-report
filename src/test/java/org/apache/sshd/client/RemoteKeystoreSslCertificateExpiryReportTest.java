@@ -2,7 +2,10 @@ package org.apache.sshd.client;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.StringWriter;
+import java.io.Writer;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
@@ -63,6 +66,12 @@ import org.w3c.dom.NodeList;
 import com.google.common.net.HostAndPort;
 import com.google.common.reflect.Reflection;
 
+import freemarker.cache.StringTemplateLoader;
+import freemarker.core.ParseException;
+import freemarker.template.Configuration;
+import freemarker.template.MalformedTemplateNameException;
+import freemarker.template.Template;
+import freemarker.template.TemplateNotFoundException;
 import io.github.toolfactory.narcissus.Narcissus;
 
 class RemoteKeystoreSslCertificateExpiryReportTest {
@@ -70,7 +79,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	private static Method METHOD_GET_CLASS, METHOD_TO_STRING, METHOD_GET_NAME, METHOD_MASK, METHOD_IS_SUCCESS,
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
 			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY, METHOD_EVALUATE, METHOD_CONTAINS_KEY, METHOD_PARSE,
-			METHOD_MAP, METHOD_ADD = null;
+			METHOD_MAP, METHOD_ADD, METHOD_PROCESS = null;
 
 	@BeforeClass
 	private static void beforeClass() throws NoSuchMethodException {
@@ -116,6 +125,9 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		(METHOD_MAP = clz.getDeclaredMethod("map", Stream.class, Function.class)).setAccessible(true);
 		//
 		(METHOD_ADD = clz.getDeclaredMethod("add", Collection.class, Object.class)).setAccessible(true);
+		//
+		(METHOD_PROCESS = clz.getDeclaredMethod("process", Template.class, Object.class, Writer.class))
+				.setAccessible(true);
 		//
 	}
 
@@ -455,6 +467,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					add(collection,
 							Narcissus.allocateInstance(getClass(dbf != null ? dbf.newDocumentBuilder() : null)));
 					//
+				} else if (Objects.equals(parameterType, Writer.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(StringWriter.class));
+					//
 				} else {
 					//
 					add(collection, Narcissus.allocateInstance(parameterType));
@@ -718,6 +734,22 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		Assert.assertNull(
 				invoke(METHOD_MAP, null, Reflection.newProxy(Stream.class, ObjectUtils.getIfNull(ih, IH::new)), null));
+		//
+	}
+
+	@Test
+	void testProcess() throws IllegalAccessException, InvocationTargetException, TemplateNotFoundException,
+			MalformedTemplateNameException, ParseException, IOException {
+		//
+		final Configuration configuration = new Configuration(Configuration.getVersion());
+		//
+		final StringTemplateLoader stl = new StringTemplateLoader();
+		//
+		stl.putTemplate("", "");
+		//
+		configuration.setTemplateLoader(stl);
+		//
+		Assert.assertNull(invoke(METHOD_PROCESS, null, configuration.getTemplate(""), null, new StringWriter()));
 		//
 	}
 

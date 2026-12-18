@@ -103,6 +103,7 @@ import freemarker.ext.beans.BeansWrapper;
 import freemarker.template.Configuration;
 import freemarker.template.DefaultObjectWrapperBuilder;
 import freemarker.template.Template;
+import freemarker.template.TemplateException;
 import freemarker.template.TemplateHashModel;
 import freemarker.template.Version;
 import io.github.toolfactory.narcissus.Narcissus;
@@ -292,27 +293,17 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			configuration
 					.setTemplateLoader(new ClassTemplateLoader(RemoteKeystoreSslCertificateExpiryReport.class, "/"));
 			//
-			final Template template = configuration.getTemplate("/report.ftl");
-			//
-			if (template != null) {
+			try (final Writer writer = testAndGet(!isTestMode(),
+					() -> new FileWriter(new File("ReportKeystoreSslCertificateExpiryReport.html")))) {
 				//
-				try (final Writer writer = testAndGet(!isTestMode(),
-						() -> new FileWriter(new File("ReportKeystoreSslCertificateExpiryReport.html")))) {
-					//
-					final Map<String, Object> temp = new LinkedHashMap<>(Collections.singletonMap("statics",
-							getStaticModels(new DefaultObjectWrapperBuilder(version).build())));
-					//
-					put(temp, "items", items);
-					//
-					if (writer != null) {
-						//
-						template.process(temp, writer);
-						//
-					} // if
-						//
-				} // try
-					//
-			} // if
+				final Map<String, Object> temp = new LinkedHashMap<>(Collections.singletonMap("statics",
+						getStaticModels(new DefaultObjectWrapperBuilder(version).build())));
+				//
+				put(temp, "items", items);
+				//
+				process(configuration.getTemplate("/report.ftl"), temp, writer);
+				//
+			} // try
 				//
 		} else {
 			//
@@ -352,6 +343,28 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			final int maxLength = orElse(max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
 			//
 			forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
+			//
+		} // if
+			//
+	}
+
+	private static void process(final Template instance, final Object dataModel, final Writer out)
+			throws TemplateException, IOException {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field parent = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(instance))),
+						f -> Objects.equals(getName(f), "parent")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if ((parent == null || Narcissus.getField(instance, parent) != null) && out != null) {
+			//
+			instance.process(dataModel, out);
 			//
 		} // if
 			//
