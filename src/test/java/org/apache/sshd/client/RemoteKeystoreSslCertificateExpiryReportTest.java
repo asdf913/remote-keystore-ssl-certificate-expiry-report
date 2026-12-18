@@ -26,6 +26,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collector;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -76,13 +77,16 @@ import io.github.toolfactory.narcissus.Narcissus;
 
 class RemoteKeystoreSslCertificateExpiryReportTest {
 
+	private static Class<?> CLASS_ITEM = null;
+
 	private static Method METHOD_GET_CLASS, METHOD_TO_STRING, METHOD_GET_NAME, METHOD_MASK, METHOD_IS_SUCCESS,
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
-			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY, METHOD_EVALUATE, METHOD_CONTAINS_KEY, METHOD_PARSE,
-			METHOD_MAP, METHOD_ADD, METHOD_PROCESS = null;
+			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY4, METHOD_TEST_AND_APPLY5, METHOD_EVALUATE,
+			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP, METHOD_ADD, METHOD_PROCESS, METHOD_FILTER,
+			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY = null;
 
 	@BeforeClass
-	private static void beforeClass() throws NoSuchMethodException {
+	private static void beforeClass() throws Throwable {
 		//
 		final Class<?> clz = RemoteKeystoreSslCertificateExpiryReport.class;
 		//
@@ -112,7 +116,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_GET_PORT = clz.getDeclaredMethod("getPort", HostAndPort.class, Integer.TYPE)).setAccessible(true);
 		//
-		(METHOD_TEST_AND_APPLY = clz.getDeclaredMethod("testAndApply", ObjIntPredicate.class, Object.class,
+		(METHOD_TEST_AND_APPLY4 = clz.getDeclaredMethod("testAndApply", Predicate.class, Object.class,
+				FailableFunction.class, FailableFunction.class)).setAccessible(true);
+		//
+		(METHOD_TEST_AND_APPLY5 = clz.getDeclaredMethod("testAndApply", ObjIntPredicate.class, Object.class,
 				Integer.TYPE, ObjIntFunction.class, ObjIntFunction.class)).setAccessible(true);
 		//
 		(METHOD_EVALUATE = clz.getDeclaredMethod("evaluate", XPath.class, String.class, Object.class, QName.class))
@@ -128,6 +135,18 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_PROCESS = clz.getDeclaredMethod("process", Template.class, Object.class, Writer.class))
 				.setAccessible(true);
+		//
+		(METHOD_FILTER = clz.getDeclaredMethod("filter", Stream.class, Predicate.class)).setAccessible(true);
+		//
+		(METHOD_GET_COMMAND = clz.getDeclaredMethod("getCommand",
+				CLASS_ITEM = testAndApply(x -> IterableUtils.size(x) == 1,
+						collect(filter(Arrays.stream(clz.getDeclaredClasses()),
+								x -> Objects.equals(x != null ? x.getSimpleName() : null, "Item")),
+								Collectors.toList()),
+						x -> IterableUtils.get(x, 0), null)))
+				.setAccessible(true);
+		//
+		(METHOD_TO_CHAR_ARRAY = clz.getDeclaredMethod("toCharArray", String.class)).setAccessible(true);
 		//
 	}
 
@@ -487,7 +506,9 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(contains(Arrays.asList("toString", "getClass"), name = getName(m)),
 							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "filter"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Predicate.class }))) {
+							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Predicate.class }))
+					|| Boolean.logicalAnd(Objects.equals(name, "getCommand"),
+							Arrays.equals(parameterTypes, new Class<?>[] { CLASS_ITEM }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
@@ -630,11 +651,19 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	}
 
 	@Test
-	void testCollect() throws IllegalAccessException, InvocationTargetException {
+	void testCollect() throws Throwable {
 		//
-		Assert.assertNull(invoke(METHOD_COLLECT, null,
-				Reflection.newProxy(Stream.class, ih = ObjectUtils.getIfNull(ih, IH::new)), null));
+		Assert.assertNull(collect(Reflection.newProxy(Stream.class, ObjectUtils.getIfNull(ih, IH::new)), null));
 		//
+	}
+
+	private static <T, R, A> R collect(final Stream<T> instance, final Collector<? super T, A, R> collector)
+			throws Throwable {
+		try {
+			return (R) invoke(METHOD_COLLECT, null, instance, collector);
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	@Test
@@ -698,7 +727,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			//
 		} // if
 			//
-		Assert.assertNull(invoke(METHOD_TEST_AND_APPLY, null, Reflection.newProxy(ObjIntPredicate.class, ih), null,
+		Assert.assertNull(invoke(METHOD_TEST_AND_APPLY5, null, Reflection.newProxy(ObjIntPredicate.class, ih), null,
 				Integer.valueOf(0), null, null));
 		//
 	}
@@ -750,6 +779,49 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		configuration.setTemplateLoader(stl);
 		//
 		Assert.assertNull(invoke(METHOD_PROCESS, null, configuration.getTemplate(""), null, new StringWriter()));
+		//
+	}
+
+	private static <T, R, E extends Throwable> R testAndApply(final Predicate<T> predicate, final T value,
+			final FailableFunction<T, R, E> functionTrue, final FailableFunction<T, R, E> functionFalse)
+			throws Throwable {
+		try {
+			return (R) invoke(METHOD_TEST_AND_APPLY4, null, predicate, value, functionTrue, functionFalse);
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
+	}
+
+	private static <T> Stream<T> filter(final Stream<T> instance, final Predicate<? super T> predicate)
+			throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_FILTER, null, instance, predicate);
+			if (obj == null) {
+				return null;
+			} else if (obj instanceof Stream) {
+				return (Stream) obj;
+			}
+			throw new Throwable(toString(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
+	}
+
+	@Test
+	void testGetCommand() throws IllegalAccessException, InvocationTargetException {
+		//
+		final Object item = Narcissus.allocateInstance(CLASS_ITEM);
+		//
+		final String storePass = "storePass";
+		//
+		if (item != null) {
+			//
+			FieldUtils.writeDeclaredField(item, "storePass", invoke(METHOD_TO_CHAR_ARRAY, null, storePass), true);
+			//
+		} // if
+			//
+		Assert.assertEquals(invoke(METHOD_GET_COMMAND, null, item),
+				String.format("keytool -delete -keystore \"null\" -alias \"null\" -storepass \"%1$s\"", storePass));
 		//
 	}
 

@@ -270,21 +270,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						//
 					} // if
 						//
-					final char[] cs = item.storePass;
+					item.command = getCommand(item);
 					//
-					if (cs != null) {
-						//
-						item.command = String.format(
-								"keytool -delete -keystore \"%1$s\" -alias \"%2$s\" -storepass \"%3$s\"", item.path,
-								item.name, new String(cs));
-						//
-					} else {
-						//
-						item.command = String.format("keytool -delete -keystore \"%1$s\" -alias \"%2$s\"", item.path,
-								item.name);
-						//
-					} // if
-						//
 				} // for
 					//
 			} // if
@@ -349,6 +336,27 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static String getCommand(final Item instance) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final char[] storePass = instance.storePass;
+		//
+		if (storePass != null) {
+			//
+			return String.format("keytool -delete -keystore \"%1$s\" -alias \"%2$s\" -storepass \"%3$s\"",
+					instance.path, instance.name, new String(storePass));
+			//
+		} // if
+			//
+		return String.format("keytool -delete -keystore \"%1$s\" -alias \"%2$s\"", instance.path, instance.name);
+		//
 	}
 
 	private static void process(final Template instance, final Object dataModel, final Writer out)
