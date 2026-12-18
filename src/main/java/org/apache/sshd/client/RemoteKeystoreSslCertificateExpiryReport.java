@@ -37,6 +37,7 @@ import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -260,22 +261,16 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 					//
 			} // for
 				//
-			if (items != null && items.iterator() != null) {
+			forEach(items, x -> {
 				//
-				for (final Item item : items) {
+				if (x != null) {
 					//
-					if (item == null) {
-						//
-						continue;
-						//
-					} // if
-						//
-					item.command = getCommand(item);
+					x.command = getCommand(x);
 					//
-				} // for
+				} // if
 					//
-			} // if
-				//
+			});
+			//
 			final Version version = Configuration.VERSION_2_3_35;
 			//
 			final Configuration configuration = new Configuration(version);
@@ -333,6 +328,22 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			final int maxLength = orElse(max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
 			//
 			forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
+			//
+		} // if
+			//
+	}
+
+	private static <T> void forEach(final Iterable<T> instance, final Consumer<T> consumer) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		if (Proxy.isProxyClass(getClass(instance)) || consumer != null) {
+			//
+			instance.forEach(consumer);
 			//
 		} // if
 			//

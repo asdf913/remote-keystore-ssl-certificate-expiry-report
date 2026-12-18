@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collector;
@@ -80,7 +81,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
 			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY4, METHOD_TEST_AND_APPLY5, METHOD_EVALUATE,
 			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP, METHOD_ADD, METHOD_PROCESS, METHOD_FILTER,
-			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY = null;
+			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -144,6 +145,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				.setAccessible(true);
 		//
 		(METHOD_TO_CHAR_ARRAY = clz.getDeclaredMethod("toCharArray", String.class)).setAccessible(true);
+		//
+		(METHOD_FOR_EACH = clz.getDeclaredMethod("forEach", Iterable.class, Consumer.class)).setAccessible(true);
 		//
 	}
 
@@ -818,6 +821,20 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			//
 		Assert.assertEquals(invoke(METHOD_GET_COMMAND, null, item),
 				String.format("keytool -delete -keystore \"null\" -alias \"null\" -storepass \"%1$s\"", storePass));
+		//
+	}
+
+	@Test
+	void testForEach() throws IllegalAccessException, InvocationTargetException {
+		//
+		final Iterable<?> iterable = Collections.emptySet();
+		//
+		Assert.assertNull(invoke(METHOD_FOR_EACH, null, iterable, null));
+		//
+		Assert.assertNull(invoke(METHOD_FOR_EACH, null, iterable,
+				Reflection.newProxy(Consumer.class, ih = ObjectUtils.getIfNull(ih, IH::new))));
+		//
+		Assert.assertNull(invoke(METHOD_FOR_EACH, null, Reflection.newProxy(Iterable.class, ih), null));
 		//
 	}
 
