@@ -68,11 +68,8 @@ import com.google.common.net.HostAndPort;
 import com.google.common.reflect.Reflection;
 
 import freemarker.cache.StringTemplateLoader;
-import freemarker.core.ParseException;
 import freemarker.template.Configuration;
-import freemarker.template.MalformedTemplateNameException;
 import freemarker.template.Template;
-import freemarker.template.TemplateNotFoundException;
 import io.github.toolfactory.narcissus.Narcissus;
 
 class RemoteKeystoreSslCertificateExpiryReportTest {
