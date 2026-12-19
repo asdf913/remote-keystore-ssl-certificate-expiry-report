@@ -153,15 +153,15 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 
 	private static final String VALUE = "value";
 
+	@Target(ElementType.FIELD)
+	@Retention(RetentionPolicy.RUNTIME)
+	private @interface Note {
+		String value();
+	}
+
 	private static class Item {
 
 		private HostAndPort hostAndPort;
-
-		@Target(ElementType.FIELD)
-		@Retention(RetentionPolicy.RUNTIME)
-		private @interface Note {
-			String value();
-		}
 
 		@Note("Path")
 		private String path;
@@ -177,7 +177,10 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 
 	}
 
-	private JTextComponent jtcHost, jtcPort, jtcUser, jtcPassword, jtcPath, jtcStorePass, jtcPrivateKey;
+	@Note("Host")
+	private JTextComponent jtcHost;
+
+	private JTextComponent jtcPort, jtcUser, jtcPassword, jtcPath, jtcStorePass, jtcPrivateKey;
 
 	private AbstractButton btnPrivateKey, btnExecute = null;
 
