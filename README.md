@@ -20,15 +20,15 @@ debian:entrust_root_certification_authority.pem 2026-11-28</pre>
 
 ## Error
 
-### Invalid Key Store File
-<pre>java -jar remote-keystore-ssl-certificate-expiry-report-0.0.1-SNAPSHOT.jar host=127.0.0.1 port=2222 user=user password=password path=pom.xml</pre>
+### Not exist file
+<pre>java -jar remote-keystore-ssl-certificate-expiry-report-0.0.1-SNAPSHOT.jar host=127.0.0.1 port=2222 user=user password=password path=a</pre>
 <pre>host     =127.0.0.1
 port     =2222
 user     =user
 password =p******d
-path     =pom.xml
+path     =.
 storePass=null
-pom.xml is not a valid keystore</pre>
+a is not a regular file</pre>
 
 ### Not a regular file
 <pre>java -jar remote-keystore-ssl-certificate-expiry-report-0.0.1-SNAPSHOT.jar host=127.0.0.1 port=2222 user=user password=password path=.</pre>
@@ -39,3 +39,13 @@ password =p******d
 path     =.
 storePass=null
 . is not a regular file</pre>
+
+### Invalid Key Store File
+<pre>java -jar remote-keystore-ssl-certificate-expiry-report-0.0.1-SNAPSHOT.jar host=127.0.0.1 port=2222 user=user password=password path=pom.xml</pre>
+<pre>host     =127.0.0.1
+port     =2222
+user     =user
+password =p******d
+path     =pom.xml
+storePass=null
+pom.xml is not a valid keystore</pre>
