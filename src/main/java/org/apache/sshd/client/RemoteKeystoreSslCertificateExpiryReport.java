@@ -153,6 +153,8 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 
 	private static final String VALUE = "value";
 
+	private static final String PRIVATE_KEY = "privateKey";
+
 	@Target(ElementType.FIELD)
 	@Retention(RetentionPolicy.RUNTIME)
 	private @interface Note {
@@ -249,7 +251,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			instance.add(new JLabel("Private Key"));
 			//
-			instance.add(instance.jtcPrivateKey = new JTextField(properties.getProperty("privateKey")), growx);
+			instance.add(instance.jtcPrivateKey = new JTextField(properties.getProperty(PRIVATE_KEY)), growx);
 			//
 			instance.jtcPrivateKey.setEditable(false);
 			//
@@ -379,7 +381,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			final String storePass = MapUtils.getObject(map, "storePass");
 			//
-			final String privateKey = MapUtils.getObject(map, "privateKey");
+			final String privateKey = MapUtils.getObject(map, PRIVATE_KEY);
 			//
 			info(LOG, "host      ={}", host);
 			//
@@ -660,7 +662,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 							getTextContent(getNamedItem(attributes, "password")))));
 			//
 			info(LOG, "privateKey={}", privateKey = testAndApply(Objects::nonNull,
-					getTextContent(getNamedItem(attributes, "privateKey")), File::new, null));
+					getTextContent(getNamedItem(attributes, PRIVATE_KEY)), File::new, null));
 			//
 			paths = cast(NodeList.class, evaluate(xp, "*/path", node, XPathConstants.NODESET));
 			//
