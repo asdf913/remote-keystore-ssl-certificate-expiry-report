@@ -1541,12 +1541,8 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				//
 			for (int i = (dtm != null ? dtm.getRowCount() : 0) - 1; i >= 0; i--) {
 				//
-				if (dtm != null) {
-					//
-					dtm.removeRow(i);
-					//
-				} // if
-					//
+				removeRow(dtm, i);
+				//
 			} // for
 				//
 			forEach(entrySet(aliasNotAfterMap), x -> {
@@ -1554,6 +1550,27 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				addRow(dtm, new Object[] { getKey(x), getValue(x) });
 				//
 			});
+			//
+		} // if
+			//
+	}
+
+	private static void removeRow(final DefaultTableModel instance, final int index) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(instance))),
+						f -> Objects.equals(getName(f), "dataVector")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if ((field == null || Narcissus.getField(instance, field) != null)) {
+			//
+			instance.removeRow(index);
 			//
 		} // if
 			//
