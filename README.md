@@ -28,7 +28,7 @@ user     =user
 password =p******d
 path     =.
 storePass=null
-a is not a regular file</pre>
+a is not exist</pre>
 
 ### Not a regular file
 <pre>java -jar remote-keystore-ssl-certificate-expiry-report-0.0.1-SNAPSHOT.jar host=127.0.0.1 port=2222 user=user password=password path=.</pre>
