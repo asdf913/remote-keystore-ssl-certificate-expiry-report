@@ -40,6 +40,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
@@ -98,6 +99,8 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
+import com.google.common.collect.LinkedListMultimap;
+import com.google.common.collect.Multimap;
 import com.google.common.net.HostAndPort;
 
 import freemarker.cache.ClassTemplateLoader;
@@ -156,7 +159,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			final NodeList nodeList = cast(NodeList.class, evaluate(xp, "/*/config", document, XPathConstants.NODESET));
 			//
-			final List<Item> items = getItems(nodeList, xp);
+			final Collection<Item> items = getItems(nodeList, xp);
 			//
 			forEach(items, RemoteKeystoreSslCertificateExpiryReport::setCommand);
 			//
@@ -174,6 +177,31 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 						getStaticModels(new DefaultObjectWrapperBuilder(version).build())));
 				//
 				put(temp, "items", items);
+				//
+				put(temp, "entries",
+						collect(map(stream(entries(collect(stream(items), LinkedListMultimap::create, (a, b) -> {
+							//
+							if (a != null && b != null && !a.containsEntry(b.hostAndPort, b.path)) {
+								//
+								a.put(b.hostAndPort, b.path);
+								//
+							} // if
+								//
+						}, RemoteKeystoreSslCertificateExpiryReport::putAll))), x -> {
+							//
+							final Map<String, Object> m = new LinkedHashMap<>(
+									Collections.singletonMap("hostAndPort", getKey(x)));
+							//
+							final Object value = getValue(x);
+							//
+							put(m, "path", value);
+							//
+							put(m, "command", String.format(
+									"for f in %1$s;do cp -p $f{,.`date -r $f +%%Y%%m%%d_%%H%%M%%S`};done", value));
+							//
+							return m;
+							//
+						}), Collectors.toList()));
 				//
 				process(configuration.getTemplate("/report.ftl"), temp, writer);
 				//
@@ -220,6 +248,17 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static <K, V> void putAll(final Multimap<K, V> instance,
+			final Multimap<? extends K, ? extends V> multimap) {
+		if (instance != null) {
+			instance.putAll(multimap);
+		}
+	}
+
+	private static <K, V> Collection<Entry<K, V>> entries(final Multimap<K, V> instance) {
+		return instance != null ? instance.entries() : null;
 	}
 
 	private static List<Item> getItems(final NodeList nodeList, final XPath xp) throws Exception {
@@ -1053,6 +1092,11 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		return instance != null && (collector != null || Proxy.isProxyClass(getClass(instance)))
 				? instance.collect(collector)
 				: null;
+	}
+
+	private static <T, R> R collect(final Stream<T> instance, final Supplier<R> supplier,
+			final BiConsumer<R, ? super T> accumulator, final BiConsumer<R, R> combiner) {
+		return instance != null ? instance.collect(supplier, accumulator, combiner) : null;
 	}
 
 	private static <T> Stream<T> filter(final Stream<T> instance, final Predicate<? super T> predicate) {

@@ -65,6 +65,7 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import com.google.common.collect.Multimap;
 import com.google.common.net.HostAndPort;
 import com.google.common.reflect.Reflection;
 
@@ -154,7 +155,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, isSuccess, containsKey, add;
+		private Boolean test, isSuccess, containsKey, add, putAll;
 
 		private Integer length;
 
@@ -300,6 +301,18 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 				return null;
 				//
+			} else if (proxy instanceof Multimap) {
+				//
+				if (Objects.equals(name, "putAll")) {
+					//
+					return putAll;
+					//
+				} else if (Objects.equals(name, "entries")) {
+					//
+					return null;
+					//
+				} // if
+					//
 			} // if
 				//
 			throw new Throwable(name);
