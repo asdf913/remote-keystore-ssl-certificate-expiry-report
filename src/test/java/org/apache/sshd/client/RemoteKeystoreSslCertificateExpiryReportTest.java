@@ -1,17 +1,20 @@
 package org.apache.sshd.client;
 
+import java.awt.event.ActionEvent;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.lang.management.RuntimeMXBean;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.cert.X509Certificate;
@@ -29,11 +32,19 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import javax.swing.AbstractButton;
+import javax.swing.JButton;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.text.JTextComponent;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -68,6 +79,7 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import com.google.common.base.Predicates;
 import com.google.common.collect.Multimap;
 import com.google.common.net.HostAndPort;
 import com.google.common.reflect.Reflection;
@@ -85,7 +97,9 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
 			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY4, METHOD_TEST_AND_APPLY5, METHOD_EVALUATE,
 			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP, METHOD_ADD, METHOD_PROCESS, METHOD_FILTER,
-			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS, METHOD_FORMAT = null;
+			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS, METHOD_FORMAT, METHOD_SET_TEXT,
+			METHOD_GET_TEXT, METHOD_ANY_MATCH, METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER, METHOD_GROUP,
+			METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -157,11 +171,30 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_FORMAT = clz.getDeclaredMethod("format", DateFormat.class, Date.class)).setAccessible(true);
 		//
+		(METHOD_SET_TEXT = clz.getDeclaredMethod("setText", JTextComponent.class, String.class)).setAccessible(true);
+		//
+		(METHOD_GET_TEXT = clz.getDeclaredMethod("getText", JTextComponent.class)).setAccessible(true);
+		//
+		(METHOD_ANY_MATCH = clz.getDeclaredMethod("anyMatch", Stream.class, Predicate.class)).setAccessible(true);
+		//
+		(METHOD_ENDS_WITH = clz.getDeclaredMethod("endsWith", String.class, String.class)).setAccessible(true);
+		//
+		(METHOD_FIND = clz.getDeclaredMethod("find", Matcher.class)).setAccessible(true);
+		//
+		(METHOD_MATCHER = clz.getDeclaredMethod("matcher", Pattern.class, CharSequence.class)).setAccessible(true);
+		//
+		(METHOD_GROUP = clz.getDeclaredMethod("group", MatchResult.class)).setAccessible(true);
+		//
+		(METHOD_IS_ASSIGNABLE_FROM = clz.getDeclaredMethod("isAssignableFrom", Class.class, Class.class))
+				.setAccessible(true);
+		//
+		(METHOD_STARTS_WITH = clz.getDeclaredMethod("startsWith", String.class, String.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, isSuccess, containsKey, add, putAll;
+		private Boolean test, isSuccess, containsKey, add, putAll, anyMatch;
 
 		private Integer length;
 
@@ -219,6 +252,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				} else if (Objects.equals(name, "filter")) {
 					//
 					return proxy;
+					//
+				} else if (Objects.equals(name, "anyMatch")) {
+					//
+					return anyMatch;
 					//
 				} // if
 					//
@@ -319,6 +356,15 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					//
 				} // if
 					//
+			} else if (proxy instanceof RuntimeMXBean
+					&& contains(Arrays.asList("getName", "getInputArguments"), name)) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof MatchResult && Objects.equals(name, "group")) {
+				//
+				return null;
+				//
 			} // if
 				//
 			throw new Throwable(name);
@@ -327,10 +373,15 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 
 	}
 
+	private RemoteKeystoreSslCertificateExpiryReport instance = null;
+
 	private IH ih = null;
 
 	@BeforeMethod
-	private void beforeMethod() {
+	private void beforeMethod() throws Throwable {
+		//
+		instance = cast(RemoteKeystoreSslCertificateExpiryReport.class,
+				Narcissus.allocateInstance(RemoteKeystoreSslCertificateExpiryReport.class));
 		//
 		ih = new IH();
 		//
@@ -352,6 +403,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		Class<?>[] parameterTypes = null;
 		//
 		Class<?> parameterType = null;
+		//
+		Object[] os = null;
 		//
 		for (int i = 0; ms != null && i < ms.length; i++) {
 			//
@@ -386,7 +439,17 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					//
 			} // for
 				//
-			result = Narcissus.invokeStaticMethod(m, toArray(collection));
+			if (instance == null) {
+				//
+				instance = cast(RemoteKeystoreSslCertificateExpiryReport.class,
+						Narcissus.allocateInstance(RemoteKeystoreSslCertificateExpiryReport.class));
+				//
+			} // if
+				//
+			os = toArray(collection);
+			//
+			result = Modifier.isStatic(m.getModifiers()) ? Narcissus.invokeStaticMethod(m, os)
+					: Narcissus.invokeMethod(instance, m, os);
 			//
 			toString = Objects.toString(m);
 			//
@@ -424,6 +487,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		Class<?>[] parameterTypes = null;
 		//
 		Class<?> parameterType = null;
+		//
+		Object[] os = null;
 		//
 		for (int i = 0; ms != null && i < ms.length; i++) {
 			//
@@ -523,6 +588,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					//
 					add(collection, Narcissus.allocateInstance(SimpleDateFormat.class));
 					//
+				} else if (Objects.equals(parameterType, JTextComponent.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(JTextField.class));
+					//
 				} else {
 					//
 					add(collection, Narcissus.allocateInstance(parameterType));
@@ -531,7 +600,17 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					//
 			} // for
 				//
-			result = Narcissus.invokeStaticMethod(m, toArray(collection));
+			if (instance == null) {
+				//
+				instance = cast(RemoteKeystoreSslCertificateExpiryReport.class,
+						Narcissus.allocateInstance(RemoteKeystoreSslCertificateExpiryReport.class));
+				//
+			} // if
+				//
+			os = toArray(collection);
+			//
+			result = Modifier.isStatic(m.getModifiers()) ? Narcissus.invokeStaticMethod(m, os)
+					: Narcissus.invokeMethod(instance, m, os);
 			//
 			toString = Objects.toString(m);
 			//
@@ -543,7 +622,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name, "getCommand"),
 							Arrays.equals(parameterTypes, new Class<?>[] { CLASS_ITEM }))
 					|| Boolean.logicalAnd(Objects.equals(name, "toItem"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Entry.class }))) {
+							Arrays.equals(parameterTypes, new Class<?>[] { Entry.class }))
+					|| Boolean.logicalAnd(
+							contains(Arrays.asList("getName", "getSimpleName", "getDeclaredFields"), name),
+							Arrays.equals(parameterTypes, new Class<?>[] { Class.class }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
@@ -657,12 +739,20 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	}
 
 	@Test
-	void testCast() throws IllegalAccessException, InvocationTargetException {
+	void testCast() throws Throwable {
 		//
 		final Object object = new Object();
 		//
-		Assert.assertSame(invoke(METHOD_CAST, null, Object.class, object), object);
+		Assert.assertSame(cast(Object.class, object), object);
 		//
+	}
+
+	private static <T> T cast(final Class<T> clz, final Object instance) throws Throwable {
+		try {
+			return (T) invoke(METHOD_CAST, null, clz, instance);
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	@Test
@@ -750,6 +840,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	void testMain() throws Exception {
 		//
 		RemoteKeystoreSslCertificateExpiryReport.main(new String[] { "file=pom.xml" });
+		//
+		RemoteKeystoreSslCertificateExpiryReport.main(new String[] { "gui=true" });
 		//
 	}
 
@@ -903,6 +995,138 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		Assert.assertNotNull(
 				invoke(METHOD_FORMAT, null, new SimpleDateFormat(), Narcissus.allocateInstance(Date.class)));
+		//
+	}
+
+	@Test
+	void testActionPerformed() throws IllegalAccessException {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // ifs
+			//
+			// btnExecute
+			//
+		final AbstractButton btnExecute = new JButton();
+		//
+		FieldUtils.writeDeclaredField(instance, "btnExecute", btnExecute, true);
+		//
+		final ActionEvent actionEvent = new ActionEvent(btnExecute, 0, null);
+		//
+		instance.actionPerformed(actionEvent);
+		//
+		FieldUtils.writeDeclaredField(instance, "dtm", new DefaultTableModel(new Object[] {}, 1), true);
+		//
+		instance.actionPerformed(actionEvent);
+		//
+	}
+
+	@Test
+	void testSetText() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertNull(invoke(METHOD_SET_TEXT, null, new JTextField(), null));
+		//
+	}
+
+	@Test
+	void testGetText() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_GET_TEXT, null, new JTextField()), "");
+		//
+	}
+
+	@Test
+	void testAnyMatch() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_ANY_MATCH, null, Stream.of((Object) null), Predicates.alwaysTrue()),
+				Boolean.TRUE);
+		//
+		Assert.assertEquals(invoke(METHOD_ANY_MATCH, null, Stream.empty(), null), Boolean.FALSE);
+		//
+		if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
+			//
+			ih.anyMatch = Boolean.FALSE;
+			//
+		} // if
+			//
+		Assert.assertEquals(invoke(METHOD_ANY_MATCH, null, Reflection.newProxy(Stream.class, ih), null),
+				ih != null ? ih.anyMatch : null);
+		//
+	}
+
+	@Test
+	void testEndsWith() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_ENDS_WITH, null, "", null), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_ENDS_WITH, null, "", ""), Boolean.TRUE);
+		//
+		Assert.assertEquals(invoke(METHOD_ENDS_WITH, null, "", "a"), Boolean.FALSE);
+		//
+	}
+
+	@Test
+	void testFind() throws Throwable {
+		//
+		final Pattern p = Pattern.compile("\\d+");
+		//
+		Assert.assertEquals(invoke(METHOD_FIND, null, matcher(p, "")), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_FIND, null, matcher(p, "1")), Boolean.TRUE);
+		//
+	}
+
+	@Test
+	void testMatcher() throws Throwable {
+		//
+		Assert.assertNull(matcher(Pattern.compile("\\d+"), null));
+		//
+		Assert.assertNull(
+				matcher(Pattern.compile("\\d+"), cast(CharSequence.class, Narcissus.allocateInstance(String.class))));
+		//
+	}
+
+	private static Matcher matcher(final Pattern instance, final CharSequence input) throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_MATCHER, null, instance, input);
+			if (obj == null) {
+				return null;
+			} else if (obj instanceof Matcher) {
+				return (Matcher) obj;
+			}
+			throw new Throwable(toString(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
+	}
+
+	@Test
+	void testGroup() throws Throwable {
+		//
+		Assert.assertNull(invoke(METHOD_GROUP, null, matcher(Pattern.compile("\\d+"), "")));
+		//
+	}
+
+	@Test
+	void testIsAssignableFrom() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_IS_ASSIGNABLE_FROM, null, Object.class, null), Boolean.FALSE);
+		//
+	}
+
+	@Test
+	void testStartsWith() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_STARTS_WITH, null, "", ""), Boolean.TRUE);
+		//
+		Assert.assertEquals(invoke(METHOD_STARTS_WITH, null, "", "a"), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_STARTS_WITH, null, "", null), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_STARTS_WITH, null, "", Narcissus.allocateInstance(String.class)),
+				Boolean.FALSE);
 		//
 	}
 

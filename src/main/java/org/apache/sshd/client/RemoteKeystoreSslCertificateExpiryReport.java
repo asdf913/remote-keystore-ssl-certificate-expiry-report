@@ -1,7 +1,11 @@
 package org.apache.sshd.client;
 
+import java.awt.GraphicsEnvironment;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,9 +14,13 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.lang.management.ManagementFactory;
+import java.lang.management.RuntimeMXBean;
 import java.lang.reflect.Field;
 import java.lang.reflect.Member;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
@@ -27,6 +35,7 @@ import java.security.cert.X509Certificate;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
@@ -37,6 +46,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.OptionalInt;
+import java.util.Properties;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -44,11 +54,27 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import javax.swing.AbstractButton;
+import javax.swing.JButton;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.WindowConstants;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.text.JTextComponent;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -63,6 +89,7 @@ import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.function.FailableConsumer;
@@ -70,6 +97,7 @@ import org.apache.commons.lang3.function.FailableFunction;
 import org.apache.commons.lang3.function.FailableSupplier;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.commons.lang3.reflect.FieldUtils;
+import org.apache.commons.lang3.stream.Streams.FailableStream;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.future.ConnectFuture;
@@ -104,6 +132,7 @@ import org.xml.sax.SAXException;
 import com.google.common.collect.LinkedListMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.net.HostAndPort;
+import com.sun.jna.platform.win32.Kernel32Util;
 
 import freemarker.cache.ClassTemplateLoader;
 import freemarker.ext.beans.BeansWrapper;
@@ -114,8 +143,11 @@ import freemarker.template.TemplateException;
 import freemarker.template.TemplateHashModel;
 import freemarker.template.Version;
 import io.github.toolfactory.narcissus.Narcissus;
+import net.miginfocom.swing.MigLayout;
 
-public class RemoteKeystoreSslCertificateExpiryReport {
+public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements ActionListener {
+
+	private static final long serialVersionUID = -7623063754610010932L;
 
 	private static final Logger LOG = LoggerFactory.getLogger(RemoteKeystoreSslCertificateExpiryReport.class);
 
@@ -145,10 +177,126 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 
 	}
 
+	private JTextComponent jtcHost, jtcPort, jtcUser, jtcPassword, jtcPath, jtcStorePass, jtcPrivateKey;
+
+	private AbstractButton btnPrivateKey, btnExecute = null;
+
+	private DefaultTableModel dtm = null;
+
 	public static void main(final String[] args) throws Exception {
 		//
 		final Map<String, String> map = toMap(args);
 		//
+		if (Boolean.logicalOr(isGui(), Objects.equals(MapUtils.getObject(map, "gui"), "true"))) {
+			//
+			final RemoteKeystoreSslCertificateExpiryReport instance = new RemoteKeystoreSslCertificateExpiryReport();
+			//
+			instance.setLayout(new MigLayout());
+			//
+			instance.add(new JLabel("Host"));
+			//
+			final Properties properties = new Properties();
+			//
+			final File file = new File(String.join(".", getSimpleName(getClass(instance)), "properties"));
+			//
+			if (file.exists() && file.isFile() && file.canRead()) {
+				//
+				try (final InputStream is = new FileInputStream(file)) {
+					//
+					properties.load(is);
+					//
+				} // try
+					//
+			} // if
+				//
+			final String growx = "growx";
+			//
+			final String wrap = "wrap";
+			//
+			instance.add(instance.jtcHost = new JTextField(properties.getProperty("host")),
+					String.format("wmin %1$s,%2$s,%3$s", 200, growx, wrap));
+			//
+			instance.add(new JLabel("Port"));
+			//
+			instance.add(instance.jtcPort = new JTextField(properties.getProperty("port")),
+					String.format("%1$s,%2$s", growx, wrap));
+			//
+			instance.add(new JLabel("User"));
+			//
+			instance.add(instance.jtcUser = new JTextField(properties.getProperty("user")),
+					String.format("%1$s,%2$s", growx, wrap));
+			//
+			instance.add(new JLabel("Password"));
+			//
+			instance.add(instance.jtcPassword = new JPasswordField(properties.getProperty("password")),
+					String.format("%1$s,%2$s", growx, wrap));
+			//
+			instance.add(new JLabel("Path"));
+			//
+			instance.add(instance.jtcPath = new JTextField(properties.getProperty("path")),
+					String.format("%1$s,%2$s", growx, wrap));
+			//
+			instance.add(new JLabel("Store Pass"));
+			//
+			instance.add(instance.jtcStorePass = new JPasswordField(properties.getProperty("storePass")),
+					String.format("%1$s,%2$s", growx, wrap));
+			//
+			instance.add(new JLabel("Private Key"));
+			//
+			instance.add(instance.jtcPrivateKey = new JTextField(properties.getProperty("privateKey")), growx);
+			//
+			instance.jtcPrivateKey.setEditable(false);
+			//
+			instance.add(instance.btnPrivateKey = new JButton("Select"), wrap);
+			//
+			instance.add(new JLabel());
+			//
+			instance.add(instance.btnExecute = new JButton("Execute"), wrap);
+			//
+			instance.add(new JLabel());
+			//
+			instance.add(new JScrollPane(
+					new JTable(instance.dtm = new DefaultTableModel(new Object[] { "Alias", "Not After" }, 0))));
+			//
+			new FailableStream<>(
+					map(filter(
+							testAndApply(Objects::nonNull, getDeclaredFields(getClass(
+									instance)), Arrays::stream, null),
+							f -> isAssignableFrom(AbstractButton.class, getType(f))),
+							f -> cast(AbstractButton.class,
+									f != null
+											? testAndApply(x -> x != null && Modifier.isStatic(x.getModifiers()), f,
+													Narcissus::getStaticField, x -> Narcissus.getField(instance, f))
+											: null)))
+					.forEach(x -> {
+						//
+						if (x != null) {
+							//
+							x.addActionListener(instance);
+							//
+						} // if
+							//
+					});
+			//
+			final JFrame jFrame = Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()) ? new JFrame()
+					: null;
+			//
+			if (jFrame != null) {
+				//
+				jFrame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+				//
+				jFrame.add(instance);
+				//
+				jFrame.pack();
+				//
+				jFrame.setVisible(true);
+				//
+			} // if
+				//
+			return;
+			//
+		} // if
+			//
 		final DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
 		//
 		if (containsKey(map, "file")) {
@@ -252,6 +400,181 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 		} // if
 			//
+	}
+
+	private static String getSimpleName(final Class<?> instance) {
+		return instance != null ? instance.getSimpleName() : null;
+	}
+
+	private static boolean isAssignableFrom(final Class<?> a, final Class<?> b) {
+		return a != null && b != null && a.isAssignableFrom(b);
+	}
+
+	private static Field[] getDeclaredFields(final Class<?> instance) {
+		return instance != null ? instance.getDeclaredFields() : null;
+	}
+
+	private static boolean isGui() {
+		//
+		final String className = getName(getClass(FileSystems.getDefault()));
+		//
+		if (Objects.equals(className, "sun.nio.fs.MacOSXFileSystem")) {
+			//
+			// https://stackoverflow.com/questions/2468059/how-to-detect-that-code-is-running-inside-eclipse-ide
+			//
+			if (anyMatch(stream(getInputArguments(ManagementFactory.getRuntimeMXBean())),
+					x -> startsWith(x, "-agentlib:jdwp"))) {
+				//
+				return false;
+				//
+			} // if
+				//
+			return System.console() == null;
+			//
+		} // if
+			//
+		if (Objects.equals(className, "sun.nio.fs.WindowsFileSystem")) {
+			//
+			final Matcher matcher = matcher(Pattern.compile("\\d+"), getName(ManagementFactory.getRuntimeMXBean()));
+			//
+			if (find(matcher)) {
+				//
+				return BooleanUtils.toBooleanDefaultIfNull(testAndApply(NumberUtils::isDigits, group(matcher),
+						x -> endsWith(Kernel32Util.QueryFullProcessImageName(NumberUtils.toInt(x), 0), "javaw.exe"),
+						null), false);
+				//
+			} // if
+				//
+		} // if
+			//
+		return false;
+		//
+	}
+
+	private static <T> boolean anyMatch(final Stream<T> instance, final Predicate<? super T> predicate) {
+		return instance != null && (Proxy.isProxyClass(getClass(instance)) || predicate != null)
+				&& instance.anyMatch(predicate);
+	}
+
+	private static boolean startsWith(final String instance, final String prefix) {
+		//
+		if (instance == null || prefix == null) {
+			//
+			return false;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return (field == null || Boolean.logicalAnd(Narcissus.getField(instance, field) != null,
+				Narcissus.getField(prefix, field) != null)) && instance.startsWith(prefix);
+		//
+	}
+
+	private static boolean endsWith(final String instance, final String suffix) {
+		//
+		if (instance == null || suffix == null) {
+			//
+			return false;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return (field == null || Boolean.logicalAnd(Narcissus.getField(instance, field) != null,
+				Narcissus.getField(suffix, field) != null)) && instance.endsWith(suffix);
+		//
+	}
+
+	private static boolean find(final Matcher instance) {
+		//
+		if (instance == null) {
+			//
+			return false;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "groups")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return (field == null || Narcissus.getField(instance, field) != null) && instance.find();
+		//
+	}
+
+	private static Matcher matcher(final Pattern instance, final CharSequence input) {
+		//
+		if (instance == null || input == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field normalizedPattern = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "normalizedPattern")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		final Field value = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(input), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return (normalizedPattern == null || Narcissus.getField(instance, normalizedPattern) != null)
+				&& (value == null || Narcissus.getField(input, value) != null) ? instance.matcher(input) : null;
+		//
+	}
+
+	private static String group(final MatchResult instance) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field first = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "first")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (Objects.equals(getType(first), Integer.TYPE)) {
+			//
+			return Narcissus.getIntField(instance, first) >= 0 ? instance.group() : null;
+			//
+		} // if
+			//
+		return instance.group();
+		//
+	}
+
+	private static Class<?> getType(final Field instance) {
+		return instance != null ? instance.getType() : null;
+	}
+
+	private static List<String> getInputArguments(final RuntimeMXBean instance) {
+		return instance != null ? instance.getInputArguments() : null;
+	}
+
+	private static String getName(final RuntimeMXBean instance) {
+		return instance != null ? instance.getName() : null;
+	}
+
+	private static String getName(final Class<?> instance) {
+		return instance != null ? instance.getName() : null;
 	}
 
 	private static String format(final DateFormat instance, final Date date) {
@@ -1146,6 +1469,120 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 
 	private static Class<?> getClass(final Object instance) {
 		return instance != null ? instance.getClass() : null;
+	}
+
+	@Override
+	public void actionPerformed(final ActionEvent evt) {
+		//
+		final Object source = evt != null ? evt.getSource() : null;
+		//
+		if (Objects.equals(source, btnPrivateKey)) {
+			//
+			final JFileChooser jfc = new JFileChooser(".");
+			//
+			if (!GraphicsEnvironment.isHeadless()) {
+				//
+				setText(jtcPrivateKey,
+						!isTestMode() && jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION
+								? getAbsolutePath(jfc.getSelectedFile())
+								: null);
+				//
+			} // if
+				//
+		} else if (Objects.equals(source, btnExecute)) {
+			//
+			Map<String, Date> aliasNotAfterMap = null;
+			//
+			try {
+				//
+				aliasNotAfterMap = perform(
+						testAndApply(Objects::nonNull, getText(jtcHost),
+								x -> HostAndPort.fromParts(x,
+										NumberUtils.toInt(getText(jtcPort), SshConstants.DEFAULT_PORT)),
+								null),
+						SshConstants.DEFAULT_PORT, new BasicCredentialsImpl(getText(jtcUser), getText(jtcPassword)),
+						getText(jtcPath),
+						testAndApply(StringUtils::isNotEmpty, getText(jtcPrivateKey), File::new, null),
+						toCharArray(getText(jtcStorePass)));
+				//
+			} catch (final Exception e) {
+				//
+				error(LOG, getMessage(e), e);
+				//
+			} // try
+				//
+			for (int i = (dtm != null ? dtm.getRowCount() : 0) - 1; i >= 0; i--) {
+				//
+				if (dtm != null) {
+					//
+					dtm.removeRow(i);
+					//
+				} // if
+					//
+			} // for
+				//
+			forEach(entrySet(aliasNotAfterMap), x -> {
+				//
+				if (dtm != null) {
+					//
+					dtm.addRow(new Object[] { getKey(x), getValue(x) });
+					//
+				} // if
+					//
+			});
+			//
+		} // if
+			//
+	}
+
+	private static String getMessage(final Throwable instance) {
+		return instance != null ? instance.getMessage() : null;
+	}
+
+	private static void error(final Logger instance, final String msg, final Throwable t) {
+		if (instance != null) {
+			instance.error(msg, t);
+		}
+	}
+
+	private static String getText(final JTextComponent instance) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "model")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.getText() : null;
+		//
+	}
+
+	private static void setText(final JTextComponent instance, final String text) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "model")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.setText(text);
+			//
+		} // if
+			//
 	}
 
 }
