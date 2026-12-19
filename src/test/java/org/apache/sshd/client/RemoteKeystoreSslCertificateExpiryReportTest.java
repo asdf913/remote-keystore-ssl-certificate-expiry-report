@@ -15,10 +15,13 @@ import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.cert.X509Certificate;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -82,7 +85,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
 			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY4, METHOD_TEST_AND_APPLY5, METHOD_EVALUATE,
 			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP, METHOD_ADD, METHOD_PROCESS, METHOD_FILTER,
-			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS = null;
+			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS, METHOD_FORMAT = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -149,7 +152,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_FOR_EACH = clz.getDeclaredMethod("forEach", Iterable.class, Consumer.class)).setAccessible(true);
 		//
-		(METHOD_GET_ITEMS = clz.getDeclaredMethod("getItems", NodeList.class, XPath.class)).setAccessible(true);
+		(METHOD_GET_ITEMS = clz.getDeclaredMethod("getItems", NodeList.class, XPath.class, DateFormat.class))
+				.setAccessible(true);
+		//
+		(METHOD_FORMAT = clz.getDeclaredMethod("format", DateFormat.class, Date.class)).setAccessible(true);
 		//
 	}
 
@@ -513,6 +519,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					//
 					add(collection, Narcissus.allocateInstance(getClass(DocumentBuilderFactory.newInstance())));
 					//
+				} else if (Objects.equals(parameterType, DateFormat.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(SimpleDateFormat.class));
+					//
 				} else {
 					//
 					add(collection, Narcissus.allocateInstance(parameterType));
@@ -874,7 +884,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			//
 		final NodeList nodeList = Reflection.newProxy(NodeList.class, ih);
 		//
-		Assert.assertNull(invoke(METHOD_GET_ITEMS, null, nodeList, null));
+		Assert.assertNull(invoke(METHOD_GET_ITEMS, null, nodeList, null, null));
 		//
 		if (ih != null) {
 			//
@@ -884,7 +894,15 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			//
 		} // if
 			//
-		Assert.assertNull(invoke(METHOD_GET_ITEMS, null, nodeList, Reflection.newProxy(XPath.class, ih)));
+		Assert.assertNull(invoke(METHOD_GET_ITEMS, null, nodeList, Reflection.newProxy(XPath.class, ih), null));
+		//
+	}
+
+	@Test
+	void testFormat() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertNotNull(
+				invoke(METHOD_FORMAT, null, new SimpleDateFormat(), Narcissus.allocateInstance(Date.class)));
 		//
 	}
 

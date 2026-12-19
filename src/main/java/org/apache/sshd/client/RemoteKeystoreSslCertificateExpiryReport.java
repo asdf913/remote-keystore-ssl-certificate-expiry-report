@@ -24,6 +24,8 @@ import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -147,6 +149,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		//
 		final Map<String, String> map = toMap(args);
 		//
+		final DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+		//
 		if (containsKey(map, "file")) {
 			//
 			final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
@@ -159,7 +163,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			final NodeList nodeList = cast(NodeList.class, evaluate(xp, "/*/config", document, XPathConstants.NODESET));
 			//
-			final Collection<Item> items = getItems(nodeList, xp);
+			final Collection<Item> items = getItems(nodeList, xp, df);
 			//
 			forEach(items, RemoteKeystoreSslCertificateExpiryReport::setCommand);
 			//
@@ -244,10 +248,28 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 			//
 			final int maxLength = orElse(max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
 			//
-			forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
+			forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), format(df, v)));
 			//
 		} // if
 			//
+	}
+
+	private static String format(final DateFormat instance, final Date date) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "numberFormat")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.format(date) : null;
+		//
 	}
 
 	private static <K, V> void putAll(final Multimap<K, V> instance,
@@ -261,7 +283,7 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 		return instance != null ? instance.entries() : null;
 	}
 
-	private static List<Item> getItems(final NodeList nodeList, final XPath xp) throws Exception {
+	private static List<Item> getItems(final NodeList nodeList, final XPath xp, final DateFormat df) throws Exception {
 		//
 		Node node = null;
 		//
@@ -328,7 +350,8 @@ public class RemoteKeystoreSslCertificateExpiryReport {
 								StringUtils::length)),
 						0);
 				//
-				forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), v));
+				forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength),
+						ObjectUtils.getIfNull(format(df, v), v)));
 				//
 				tempItemList = collect(
 						map(stream(entrySet(aliasNotAfterMap)), RemoteKeystoreSslCertificateExpiryReport::toItem),
