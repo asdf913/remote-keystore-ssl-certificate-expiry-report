@@ -80,6 +80,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import com.google.common.base.Predicates;
+import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.net.HostAndPort;
 import com.google.common.reflect.Reflection;
@@ -99,7 +100,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP, METHOD_ADD, METHOD_PROCESS, METHOD_FILTER,
 			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS, METHOD_FORMAT, METHOD_SET_TEXT,
 			METHOD_GET_TEXT, METHOD_ANY_MATCH, METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER, METHOD_GROUP,
-			METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH, METHOD_ADD_ROW = null;
+			METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH, METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -192,11 +193,14 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_ADD_ROW = clz.getDeclaredMethod("addRow", DefaultTableModel.class, Object[].class)).setAccessible(true);
 		//
+		(METHOD_CONTAINS_ENTRY = clz.getDeclaredMethod("containsEntry", Multimap.class, Object.class, Object.class))
+				.setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, isSuccess, containsKey, add, putAll, anyMatch;
+		private Boolean test, isSuccess, containsKey, add, putAll, anyMatch, put, containsEntry;
 
 		private Integer length;
 
@@ -348,9 +352,17 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 			} else if (proxy instanceof Multimap) {
 				//
-				if (Objects.equals(name, "putAll")) {
+				if (Objects.equals(name, "put")) {
+					//
+					return put;
+					//
+				} else if (Objects.equals(name, "putAll")) {
 					//
 					return putAll;
+					//
+				} else if (Objects.equals(name, "containsEntry")) {
+					//
+					return containsEntry;
 					//
 				} else if (Objects.equals(name, "entries")) {
 					//
@@ -1136,6 +1148,16 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	void testAddRow() throws IllegalAccessException, InvocationTargetException {
 		//
 		Assert.assertNull(invoke(METHOD_ADD_ROW, null, new DefaultTableModel(), null));
+		//
+	}
+
+	@Test
+	void testContainsEntry() throws IllegalAccessException, InvocationTargetException {
+		//
+		final String key = "key";
+		//
+		Assert.assertEquals(invoke(METHOD_CONTAINS_ENTRY, null, ImmutableMultimap.of(key, "v"), key, key),
+				Boolean.FALSE);
 		//
 	}
 

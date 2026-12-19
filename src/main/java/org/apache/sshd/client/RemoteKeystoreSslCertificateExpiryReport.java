@@ -348,9 +348,9 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				put(temp, "entries",
 						collect(map(stream(entries(collect(stream(items), LinkedListMultimap::create, (a, b) -> {
 							//
-							if (a != null && b != null && !a.containsEntry(b.hostAndPort, b.path)) {
+							if (b != null && !containsEntry(a, b.hostAndPort, b.path)) {
 								//
-								a.put(b.hostAndPort, b.path);
+								put(a, b.hostAndPort, b.path);
 								//
 							} // if
 								//
@@ -415,6 +415,16 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static <K, V> void put(final Multimap<K, V> instance, final K key, final V value) {
+		if (instance != null) {
+			instance.put(key, value);
+		}
+	}
+
+	private static <K, V> boolean containsEntry(final Multimap<K, V> instance, final K key, final V value) {
+		return instance != null && instance.containsEntry(key, value);
 	}
 
 	private static String getSimpleName(final Class<?> instance) {
