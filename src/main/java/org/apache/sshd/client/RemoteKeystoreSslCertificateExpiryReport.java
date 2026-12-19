@@ -1585,7 +1585,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 		} // if
 			//
 		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
-				collect(filter(FieldUtils.getAllFieldsList(getClass(instance)).stream(),
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(instance))),
 						f -> Objects.equals(getName(f), "dataVector")), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
