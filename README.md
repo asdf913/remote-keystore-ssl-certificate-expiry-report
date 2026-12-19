@@ -13,10 +13,10 @@ user     =user
 password =p******d
 path     =cacerts
 storePass=null
-debian:baltimore_cybertrust_root.pem            Tue May 13 07:59:00 HKT 2025
-debian:security_communication_root_ca.pem       Sat Sep 30 12:20:49 HKT 2023
-mvnrepository.com_20260906_20261205             Sat Dec 05 19:22:43 HKT 2026
-debian:entrust_root_certification_authority.pem Sat Nov 28 04:53:42 HKT 2026</pre>
+debian:baltimore_cybertrust_root.pem            2025-05-13
+debian:security_communication_root_ca.pem       2023-09-30
+mvnrepository.com_20260906_20261205             2026-12-05
+debian:entrust_root_certification_authority.pem 2026-11-28</pre>
 
 ## Error
 
