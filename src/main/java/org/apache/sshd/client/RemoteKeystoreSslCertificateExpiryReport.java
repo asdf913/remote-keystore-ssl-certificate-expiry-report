@@ -157,6 +157,8 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 
 	private static final String STORE_PASS = "storePass";
 
+	private static final String PASSWORD = "password";
+
 	@Target(ElementType.FIELD)
 	@Retention(RetentionPolicy.RUNTIME)
 	private @interface Note {
@@ -238,7 +240,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			instance.add(new JLabel("Password"));
 			//
-			instance.add(instance.jtcPassword = new JPasswordField(properties.getProperty("password")),
+			instance.add(instance.jtcPassword = new JPasswordField(properties.getProperty(PASSWORD)),
 					String.format("%1$s,%2$s", growx, wrap));
 			//
 			instance.add(new JLabel("Path"));
@@ -377,7 +379,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			final String user = MapUtils.getObject(map, "user");
 			//
-			final String password = MapUtils.getObject(map, "password");
+			final String password = MapUtils.getObject(map, PASSWORD);
 			//
 			final String path = MapUtils.getObject(map, "path");
 			//
@@ -661,7 +663,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			info(LOG, "user      ={}",
 					getUsername(basicCredentialsProvider = new BasicCredentialsImpl(
 							getTextContent(getNamedItem(attributes, "user")),
-							getTextContent(getNamedItem(attributes, "password")))));
+							getTextContent(getNamedItem(attributes, PASSWORD)))));
 			//
 			info(LOG, "privateKey={}", privateKey = testAndApply(Objects::nonNull,
 					getTextContent(getNamedItem(attributes, PRIVATE_KEY)), File::new, null));
