@@ -1538,13 +1538,30 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				//
 			forEach(entrySet(aliasNotAfterMap), x -> {
 				//
-				if (dtm != null) {
-					//
-					dtm.addRow(new Object[] { getKey(x), getValue(x) });
-					//
-				} // if
-					//
+				addRow(dtm, new Object[] { getKey(x), getValue(x) });
+				//
 			});
+			//
+		} // if
+			//
+	}
+
+	private static void addRow(final DefaultTableModel instance, final Object[] row) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(FieldUtils.getAllFieldsList(getClass(instance)).stream(),
+						f -> Objects.equals(getName(f), "dataVector")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if ((field == null || Narcissus.getField(instance, field) != null)) {
+			//
+			instance.addRow(row);
 			//
 		} // if
 			//

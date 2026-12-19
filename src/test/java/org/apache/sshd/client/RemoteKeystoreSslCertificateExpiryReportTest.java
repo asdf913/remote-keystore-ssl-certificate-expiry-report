@@ -99,7 +99,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP, METHOD_ADD, METHOD_PROCESS, METHOD_FILTER,
 			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS, METHOD_FORMAT, METHOD_SET_TEXT,
 			METHOD_GET_TEXT, METHOD_ANY_MATCH, METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER, METHOD_GROUP,
-			METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH = null;
+			METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH, METHOD_ADD_ROW = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -189,6 +189,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				.setAccessible(true);
 		//
 		(METHOD_STARTS_WITH = clz.getDeclaredMethod("startsWith", String.class, String.class)).setAccessible(true);
+		//
+		(METHOD_ADD_ROW = clz.getDeclaredMethod("addRow", DefaultTableModel.class, Object[].class)).setAccessible(true);
 		//
 	}
 
@@ -1127,6 +1129,13 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		Assert.assertEquals(invoke(METHOD_STARTS_WITH, null, "", Narcissus.allocateInstance(String.class)),
 				Boolean.FALSE);
+		//
+	}
+
+	@Test
+	void testAddRow() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertNull(invoke(METHOD_ADD_ROW, null, new DefaultTableModel(), null));
 		//
 	}
 
