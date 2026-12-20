@@ -1,5 +1,6 @@
 package org.apache.sshd.client;
 
+import java.awt.Component;
 import java.awt.GraphicsEnvironment;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -74,6 +75,7 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.WindowConstants;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableModel;
 import javax.swing.text.JTextComponent;
 import javax.xml.namespace.QName;
@@ -215,6 +217,8 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 		//
 		final Map<String, String> map = toMap(args);
 		//
+		final DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+		//
 		if (Boolean.logicalOr(isGui(), Objects.equals(MapUtils.getObject(map, "gui"), "true"))) {
 			//
 			final RemoteKeystoreSslCertificateExpiryReport instance = new RemoteKeystoreSslCertificateExpiryReport();
@@ -283,8 +287,40 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			instance.add(new JLabel());
 			//
-			instance.add(new JScrollPane(
-					new JTable(instance.dtm = new DefaultTableModel(new Object[] { "Alias", "Not After" }, 0))));
+			final JTable jTable = new JTable(
+					instance.dtm = new DefaultTableModel(new Object[] { "Alias", "Not After" }, 0) {
+						@Override
+						public boolean isCellEditable(final int row, final int column) {
+							return false;
+						}
+					});
+			//
+			instance.add(new JScrollPane(jTable));
+			//
+			final TableCellRenderer tcr = jTable.getDefaultRenderer(Object.class);
+			//
+			jTable.setDefaultRenderer(Object.class, new TableCellRenderer() {
+
+				@Override
+				public Component getTableCellRendererComponent(final JTable table, final Object value,
+						final boolean isSelected, final boolean hasFocus, final int row, int column) {
+					//
+					final Component component = tcr != null
+							? tcr.getTableCellRendererComponent(jTable, value, isSelected, hasFocus, row, column)
+							: null;
+					//
+					final JLabel jLabel = cast(JLabel.class, component);
+					//
+					if (jLabel != null && value instanceof Date) {
+						//
+						jLabel.setText(format(df, (Date) value));
+						//
+					} // if
+						//
+					return component;
+					//
+				}
+			});
 			//
 			new FailableStream<>(
 					map(filter(
@@ -317,8 +353,6 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
-		final DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
-		//
 		if (containsKey(map, "file")) {
 			//
 			final File file = testAndApply(Objects::nonNull, MapUtils.getObject(map, "file"), File::new, null);
