@@ -337,9 +337,9 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			final JFrame jFrame = Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()) ? new JFrame()
 					: null;
 			//
+			setDefaultCloseOperation(jFrame, WindowConstants.EXIT_ON_CLOSE);
+			//
 			if (jFrame != null) {
-				//
-				jFrame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 				//
 				jFrame.add(instance);
 				//
@@ -454,6 +454,12 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static void setDefaultCloseOperation(final JFrame instance, final int operation) {
+		if (instance != null) {
+			instance.setDefaultCloseOperation(operation);
+		}
 	}
 
 	private static boolean isStatic(final Member instance) {
