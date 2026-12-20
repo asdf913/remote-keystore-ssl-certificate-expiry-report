@@ -280,15 +280,17 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			instance.add(new JScrollPane(
 					new JTable(instance.dtm = new DefaultTableModel(new Object[] { "Alias", "Not After" }, 0))));
 			//
-			new FailableStream<>(map(
-					filter(testAndApply(Objects::nonNull, getDeclaredFields(getClass(instance)), Arrays::stream, null),
+			new FailableStream<>(
+					map(filter(
+							testAndApply(Objects::nonNull, getDeclaredFields(getClass(instance)), Arrays::stream, null),
 							f -> isAssignableFrom(AbstractButton.class, getType(f))),
-					f -> cast(AbstractButton.class,
-							f != null
-									? testAndApply(RemoteKeystoreSslCertificateExpiryReport::isStatic, f,
-											Narcissus::getStaticField, x -> Narcissus.getField(instance, f))
-									: null)))
-					.forEach(x -> addActionListener(x, instance));
+							f -> cast(AbstractButton.class,
+									testAndApply(Objects::nonNull, f,
+											x -> testAndApply(RemoteKeystoreSslCertificateExpiryReport::isStatic, x,
+													Narcissus::getStaticField, y -> Narcissus.getField(instance, y)),
+											null)))
+
+			).forEach(x -> addActionListener(x, instance));
 			//
 			final JFrame jFrame = Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()) ? new JFrame()
 					: null;
