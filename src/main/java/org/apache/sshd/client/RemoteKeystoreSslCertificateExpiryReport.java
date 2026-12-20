@@ -233,7 +233,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			final File file = new File(String.join(".", getSimpleName(getClass(instance)), "properties"));
 			//
-			if (Boolean.logicalAnd(exists(file), isFile(file)) && file.canRead()) {
+			if (and(exists(file), isFile(file), file.canRead())) {
 				//
 				try (final InputStream is = new FileInputStream(file)) {
 					//
@@ -445,6 +445,10 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static boolean and(final boolean a, final boolean b, final boolean c) {
+		return Boolean.logicalAnd(Boolean.logicalAnd(a, b), c);
 	}
 
 	private static void setVisible(final Component instnace, final boolean visible) {
