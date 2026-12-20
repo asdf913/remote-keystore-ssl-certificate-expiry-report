@@ -14,7 +14,6 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.cert.X509Certificate;
@@ -101,7 +100,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP, METHOD_ADD, METHOD_PROCESS, METHOD_FILTER,
 			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS, METHOD_FORMAT, METHOD_SET_TEXT,
 			METHOD_GET_TEXT, METHOD_ANY_MATCH, METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER, METHOD_GROUP,
-			METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH, METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY = null;
+			METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH, METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY,
+			METHOD_IS_STATIC = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -197,13 +197,15 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		(METHOD_CONTAINS_ENTRY = clz.getDeclaredMethod("containsEntry", Multimap.class, Object.class, Object.class))
 				.setAccessible(true);
 		//
+		(METHOD_IS_STATIC = clz.getDeclaredMethod("isStatic", Member.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
 		private Boolean test, isSuccess, containsKey, add, putAll, anyMatch, put, containsEntry;
 
-		private Integer length, rowCount;
+		private Integer length, rowCount, modifiers;
 
 		private Node item;
 
@@ -384,6 +386,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 				return rowCount;
 				//
+			} else if (proxy instanceof Member && Objects.equals(name, "getModifiers")) {
+				//
+				return modifiers;
+				//
 			} // if
 				//
 			throw new Throwable(name);
@@ -467,8 +473,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 			os = toArray(collection);
 			//
-			result = Modifier.isStatic(m.getModifiers()) ? Narcissus.invokeStaticMethod(m, os)
-					: Narcissus.invokeMethod(instance, m, os);
+			result = isStatic(m) ? Narcissus.invokeStaticMethod(m, os) : Narcissus.invokeMethod(instance, m, os);
 			//
 			toString = Objects.toString(m);
 			//
@@ -484,6 +489,25 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 		} // for
 			//
+	}
+
+	@Test
+	void testIsStatic() throws Throwable {
+		//
+		Assert.assertTrue(isStatic(METHOD_IS_STATIC));
+		//
+	}
+
+	private static boolean isStatic(final Member instance) throws Throwable {
+		try {
+			final Object obj = invoke(METHOD_IS_STATIC, null, instance);
+			if (obj instanceof Boolean) {
+				return ((Boolean) obj).booleanValue();
+			}
+			throw new Throwable(toString(getClass(obj)));
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	private static Class<?> getReturnType(final Method instance) {
@@ -632,8 +656,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 			os = toArray(collection);
 			//
-			result = Modifier.isStatic(m.getModifiers()) ? Narcissus.invokeStaticMethod(m, os)
-					: Narcissus.invokeMethod(instance, m, os);
+			result = isStatic(m) ? Narcissus.invokeStaticMethod(m, os) : Narcissus.invokeMethod(instance, m, os);
 			//
 			toString = Objects.toString(m);
 			//

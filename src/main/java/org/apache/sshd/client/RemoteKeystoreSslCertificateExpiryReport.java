@@ -280,16 +280,14 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			instance.add(new JScrollPane(
 					new JTable(instance.dtm = new DefaultTableModel(new Object[] { "Alias", "Not After" }, 0))));
 			//
-			new FailableStream<>(
-					map(filter(
-							testAndApply(Objects::nonNull, getDeclaredFields(getClass(
-									instance)), Arrays::stream, null),
+			new FailableStream<>(map(
+					filter(testAndApply(Objects::nonNull, getDeclaredFields(getClass(instance)), Arrays::stream, null),
 							f -> isAssignableFrom(AbstractButton.class, getType(f))),
-							f -> cast(AbstractButton.class,
-									f != null
-											? testAndApply(x -> x != null && Modifier.isStatic(x.getModifiers()), f,
-													Narcissus::getStaticField, x -> Narcissus.getField(instance, f))
-											: null)))
+					f -> cast(AbstractButton.class,
+							f != null
+									? testAndApply(RemoteKeystoreSslCertificateExpiryReport::isStatic, f,
+											Narcissus::getStaticField, x -> Narcissus.getField(instance, f))
+									: null)))
 					.forEach(x -> addActionListener(x, instance));
 			//
 			final JFrame jFrame = Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()) ? new JFrame()
@@ -414,6 +412,10 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static boolean isStatic(final Member instance) {
+		return instance != null && Modifier.isStatic(instance.getModifiers());
 	}
 
 	private static void addActionListener(final AbstractButton instance, final ActionListener actionListener) {
