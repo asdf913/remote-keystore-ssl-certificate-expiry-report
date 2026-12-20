@@ -289,15 +289,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 											? testAndApply(x -> x != null && Modifier.isStatic(x.getModifiers()), f,
 													Narcissus::getStaticField, x -> Narcissus.getField(instance, f))
 											: null)))
-					.forEach(x -> {
-						//
-						if (x != null) {
-							//
-							x.addActionListener(instance);
-							//
-						} // if
-							//
-					});
+					.forEach(x -> addActionListener(x, instance));
 			//
 			final JFrame jFrame = Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()) ? new JFrame()
 					: null;
@@ -418,6 +410,28 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			final int maxLength = orElse(max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
 			//
 			forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), format(df, v)));
+			//
+		} // if
+			//
+	}
+
+	private static void addActionListener(final AbstractButton instance, final ActionListener actionListener) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "listenerList")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.addActionListener(actionListener);
 			//
 		} // if
 			//

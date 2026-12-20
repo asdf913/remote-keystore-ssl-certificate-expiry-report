@@ -606,6 +606,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					//
 					add(collection, Narcissus.allocateInstance(JTextField.class));
 					//
+				} else if (Objects.equals(parameterType, AbstractButton.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(JButton.class));
+					//
 				} else {
 					//
 					add(collection, Narcissus.allocateInstance(parameterType));
