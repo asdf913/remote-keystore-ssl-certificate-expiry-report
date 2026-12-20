@@ -233,7 +233,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			final File file = new File(String.join(".", getSimpleName(getClass(instance)), "properties"));
 			//
-			if (file.exists() && file.isFile() && file.canRead()) {
+			if (Boolean.logicalAnd(exists(file), isFile(file)) && file.canRead()) {
 				//
 				try (final InputStream is = new FileInputStream(file)) {
 					//
