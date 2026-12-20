@@ -3,6 +3,7 @@ package org.apache.sshd.client;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.GraphicsEnvironment;
+import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.ByteArrayInputStream;
@@ -337,9 +338,9 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			add(jFrame, instance);
 			//
+			pack(jFrame);
+			//
 			if (jFrame != null) {
-				//
-				jFrame.pack();
 				//
 				jFrame.setVisible(true);
 				//
@@ -447,6 +448,28 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			final int maxLength = orElse(max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
 			//
 			forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), format(df, v)));
+			//
+		} // if
+			//
+	}
+
+	private static void pack(final Window instance) {
+		//
+		if (instance == null || GraphicsEnvironment.isHeadless()) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), "objectLock")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.pack();
 			//
 		} // if
 			//
