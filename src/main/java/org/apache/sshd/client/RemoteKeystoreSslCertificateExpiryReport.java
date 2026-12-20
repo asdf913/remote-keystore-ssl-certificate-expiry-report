@@ -331,8 +331,8 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 
 			).forEach(x -> addActionListener(x, instance));
 			//
-			final JFrame jFrame = Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()) ? new JFrame()
-					: null;
+			final JFrame jFrame = testAndGet(Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()),
+					JFrame::new);
 			//
 			setDefaultCloseOperation(jFrame, WindowConstants.EXIT_ON_CLOSE);
 			//
