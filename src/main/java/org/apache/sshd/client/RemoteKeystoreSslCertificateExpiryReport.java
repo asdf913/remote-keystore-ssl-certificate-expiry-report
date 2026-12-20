@@ -74,6 +74,7 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.WindowConstants;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableModel;
 import javax.swing.text.JTextComponent;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
@@ -1556,7 +1557,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				//
 			} // try
 				//
-			for (int i = (dtm != null ? dtm.getRowCount() : 0) - 1; i >= 0; i--) {
+			for (int i = getRowCount(dtm) - 1; i >= 0; i--) {
 				//
 				removeRow(dtm, i);
 				//
@@ -1570,6 +1571,10 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static int getRowCount(final TableModel instance) {
+		return instance != null ? instance.getRowCount() : 0;
 	}
 
 	private static void removeRow(final DefaultTableModel instance, final int index) {

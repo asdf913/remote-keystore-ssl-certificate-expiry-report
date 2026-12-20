@@ -44,6 +44,7 @@ import javax.swing.AbstractButton;
 import javax.swing.JButton;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableModel;
 import javax.swing.text.JTextComponent;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
@@ -202,7 +203,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 
 		private Boolean test, isSuccess, containsKey, add, putAll, anyMatch, put, containsEntry;
 
-		private Integer length;
+		private Integer length, rowCount;
 
 		private Node item;
 
@@ -378,6 +379,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			} else if (proxy instanceof MatchResult && Objects.equals(name, "group")) {
 				//
 				return null;
+				//
+			} else if (proxy instanceof TableModel && Objects.equals(name, "getRowCount")) {
+				//
+				return rowCount;
 				//
 			} // if
 				//
