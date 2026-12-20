@@ -42,6 +42,7 @@ import java.util.stream.Stream;
 
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
@@ -99,10 +100,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
 			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY4, METHOD_TEST_AND_APPLY5, METHOD_EVALUATE,
 			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP, METHOD_ADD, METHOD_PROCESS, METHOD_FILTER,
-			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS, METHOD_FORMAT, METHOD_SET_TEXT,
-			METHOD_GET_TEXT, METHOD_ANY_MATCH, METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER, METHOD_GROUP,
-			METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH, METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY,
-			METHOD_IS_STATIC = null;
+			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS, METHOD_FORMAT,
+			METHOD_SET_TEXT_J_TEXT_COMPONENT, METHOD_SET_TEXT_J_LABEL, METHOD_GET_TEXT, METHOD_ANY_MATCH,
+			METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER, METHOD_GROUP, METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH,
+			METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY, METHOD_IS_STATIC = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -174,7 +175,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_FORMAT = clz.getDeclaredMethod("format", DateFormat.class, Date.class)).setAccessible(true);
 		//
-		(METHOD_SET_TEXT = clz.getDeclaredMethod("setText", JTextComponent.class, String.class)).setAccessible(true);
+		(METHOD_SET_TEXT_J_TEXT_COMPONENT = clz.getDeclaredMethod("setText", JTextComponent.class, String.class))
+				.setAccessible(true);
+		//
+		(METHOD_SET_TEXT_J_LABEL = clz.getDeclaredMethod("setText", JLabel.class, String.class)).setAccessible(true);
 		//
 		(METHOD_GET_TEXT = clz.getDeclaredMethod("getText", JTextComponent.class)).setAccessible(true);
 		//
@@ -1073,7 +1077,15 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	@Test
 	void testSetText() throws IllegalAccessException, InvocationTargetException {
 		//
-		Assert.assertNull(invoke(METHOD_SET_TEXT, null, new JTextField(), null));
+		Assert.assertNull(invoke(METHOD_SET_TEXT_J_TEXT_COMPONENT, null, new JTextField(), null));
+		//
+		final JLabel jLabel = new JLabel();
+		//
+		Assert.assertNull(invoke(METHOD_SET_TEXT_J_LABEL, null, jLabel, null));
+		//
+		Assert.assertNull(invoke(METHOD_SET_TEXT_J_LABEL, null, jLabel, ""));
+		//
+		Assert.assertNull(invoke(METHOD_SET_TEXT_J_LABEL, null, jLabel, Narcissus.allocateInstance(String.class)));
 		//
 	}
 

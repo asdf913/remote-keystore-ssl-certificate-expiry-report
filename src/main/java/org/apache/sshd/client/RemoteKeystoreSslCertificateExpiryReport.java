@@ -307,11 +307,9 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 						? tcr.getTableCellRendererComponent(jTable, value, isSelected, hasFocus, row, column)
 						: null;
 				//
-				final JLabel jLabel = cast(JLabel.class, component);
-				//
-				if (jLabel != null && value instanceof Date) {
+				if (value instanceof Date) {
 					//
-					jLabel.setText(format(df, (Date) value));
+					setText(cast(JLabel.class, component), format(df, (Date) value));
 					//
 				} // if
 					//
@@ -1755,6 +1753,34 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				x -> IterableUtils.get(x, 0), null);
 		//
 		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.setText(text);
+			//
+		} // if
+			//
+	}
+
+	private static void setText(final JLabel instance, final String text) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "objectLock")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if ((field == null || Narcissus.getField(instance, field) != null)
+				&& (text == null
+						|| ((field = testAndApply(x -> IterableUtils.size(x) == 1, collect(
+								filter(stream(testAndApply(Objects::nonNull, getClass(text),
+										FieldUtils::getAllFieldsList, null)), f -> Objects.equals(getName(f), VALUE)),
+								Collectors.toList()), x -> IterableUtils.get(x, 0), null)) == null)
+						|| Narcissus.getField(text, field) != null)) {
 			//
 			instance.setText(text);
 			//
