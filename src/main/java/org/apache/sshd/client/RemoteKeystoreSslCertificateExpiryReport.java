@@ -299,27 +299,22 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			final TableCellRenderer tcr = jTable.getDefaultRenderer(Object.class);
 			//
-			jTable.setDefaultRenderer(Object.class, new TableCellRenderer() {
-
-				@Override
-				public Component getTableCellRendererComponent(final JTable table, final Object value,
-						final boolean isSelected, final boolean hasFocus, final int row, int column) {
+			jTable.setDefaultRenderer(Object.class, (table, value, isSelected, hasFocus, row, column) -> {
+				//
+				final Component component = tcr != null
+						? tcr.getTableCellRendererComponent(jTable, value, isSelected, hasFocus, row, column)
+						: null;
+				//
+				final JLabel jLabel = cast(JLabel.class, component);
+				//
+				if (jLabel != null && value instanceof Date) {
 					//
-					final Component component = tcr != null
-							? tcr.getTableCellRendererComponent(jTable, value, isSelected, hasFocus, row, column)
-							: null;
+					jLabel.setText(format(df, (Date) value));
 					//
-					final JLabel jLabel = cast(JLabel.class, component);
+				} // if
 					//
-					if (jLabel != null && value instanceof Date) {
-						//
-						jLabel.setText(format(df, (Date) value));
-						//
-					} // if
-						//
-					return component;
-					//
-				}
+				return component;
+				//
 			});
 			//
 			new FailableStream<>(
