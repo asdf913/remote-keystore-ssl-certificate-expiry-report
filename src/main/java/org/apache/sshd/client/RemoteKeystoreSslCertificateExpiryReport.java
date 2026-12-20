@@ -340,12 +340,8 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			pack(jFrame);
 			//
-			if (jFrame != null) {
-				//
-				jFrame.setVisible(true);
-				//
-			} // if
-				//
+			setVisible(jFrame, true);
+			//
 			return;
 			//
 		} // if
@@ -451,6 +447,12 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static void setVisible(final Component instnace, final boolean visible) {
+		if (instnace != null) {
+			instnace.setVisible(visible);
+		}
 	}
 
 	private static void pack(final Window instance) {
