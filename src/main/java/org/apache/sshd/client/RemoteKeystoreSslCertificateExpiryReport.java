@@ -196,7 +196,10 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 	@Note("Password")
 	private JTextComponent jtcPassword;
 
-	private JTextComponent jtcPath, jtcStorePass, jtcPrivateKey;
+	@Note("Path")
+	private JTextComponent jtcPath;
+
+	private JTextComponent jtcStorePass, jtcPrivateKey;
 
 	@Note("Private Key")
 	private AbstractButton btnPrivateKey;
