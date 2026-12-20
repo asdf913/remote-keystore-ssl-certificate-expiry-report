@@ -1,6 +1,7 @@
 package org.apache.sshd.client;
 
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.GraphicsEnvironment;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -225,7 +226,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			instance.setLayout(new MigLayout());
 			//
-			instance.add(new JLabel("Host"));
+			add(instance, new JLabel("Host"));
 			//
 			final Properties properties = new Properties();
 			//
@@ -248,32 +249,32 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			instance.add(instance.jtcHost = new JTextField(properties.getProperty("host")),
 					String.format("wmin %1$s,%2$s,%3$s", 200, growx, wrap));
 			//
-			instance.add(new JLabel("Port"));
+			add(instance, new JLabel("Port"));
 			//
 			instance.add(instance.jtcPort = new JTextField(properties.getProperty("port")),
 					String.format("%1$s,%2$s", growx, wrap));
 			//
-			instance.add(new JLabel("User"));
+			add(instance, new JLabel("User"));
 			//
 			instance.add(instance.jtcUser = new JTextField(properties.getProperty("user")),
 					String.format("%1$s,%2$s", growx, wrap));
 			//
-			instance.add(new JLabel("Password"));
+			add(instance, new JLabel("Password"));
 			//
 			instance.add(instance.jtcPassword = new JPasswordField(properties.getProperty(PASSWORD)),
 					String.format("%1$s,%2$s", growx, wrap));
 			//
-			instance.add(new JLabel("Path"));
+			add(instance, new JLabel("Path"));
 			//
 			instance.add(instance.jtcPath = new JTextField(properties.getProperty("path")),
 					String.format("%1$s,%2$s", growx, wrap));
 			//
-			instance.add(new JLabel("Store Pass"));
+			add(instance, new JLabel("Store Pass"));
 			//
 			instance.add(instance.jtcStorePass = new JPasswordField(properties.getProperty(STORE_PASS)),
 					String.format("%1$s,%2$s", growx, wrap));
 			//
-			instance.add(new JLabel("Private Key"));
+			add(instance, new JLabel("Private Key"));
 			//
 			instance.add(instance.jtcPrivateKey = new JTextField(properties.getProperty(PRIVATE_KEY)), growx);
 			//
@@ -281,11 +282,11 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			instance.add(instance.btnPrivateKey = new JButton("Select"), wrap);
 			//
-			instance.add(new JLabel());
+			add(instance, new JLabel());
 			//
 			instance.add(instance.btnExecute = new JButton("Execute"), wrap);
 			//
-			instance.add(new JLabel());
+			add(instance, new JLabel());
 			//
 			final JTable jTable = new JTable(
 					instance.dtm = new DefaultTableModel(new Object[] { "Alias", "Not After" }, 0) {
@@ -295,7 +296,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 						}
 					});
 			//
-			instance.add(new JScrollPane(jTable));
+			add(instance, new JScrollPane(jTable));
 			//
 			final TableCellRenderer tcr = jTable.getDefaultRenderer(Object.class);
 			//
@@ -334,9 +335,9 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			setDefaultCloseOperation(jFrame, WindowConstants.EXIT_ON_CLOSE);
 			//
+			add(jFrame, instance);
+			//
 			if (jFrame != null) {
-				//
-				jFrame.add(instance);
 				//
 				jFrame.pack();
 				//
@@ -446,6 +447,28 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			final int maxLength = orElse(max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
 			//
 			forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), format(df, v)));
+			//
+		} // if
+			//
+	}
+
+	private static void add(final Container instance, final Component comp) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), "component")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.add(comp);
 			//
 		} // if
 			//

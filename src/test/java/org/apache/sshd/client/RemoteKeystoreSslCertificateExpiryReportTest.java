@@ -1,5 +1,6 @@
 package org.apache.sshd.client;
 
+import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -635,7 +636,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					//
 					add(collection, Narcissus.allocateInstance(JTextField.class));
 					//
-				} else if (Objects.equals(parameterType, AbstractButton.class)) {
+				} else if (contains(Arrays.asList(AbstractButton.class, Component.class), parameterType)) {
 					//
 					add(collection, Narcissus.allocateInstance(JButton.class));
 					//
