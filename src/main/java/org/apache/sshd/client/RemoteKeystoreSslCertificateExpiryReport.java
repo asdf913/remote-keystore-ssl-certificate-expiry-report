@@ -59,6 +59,8 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntConsumer;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
@@ -1682,12 +1684,10 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				//
 			} // if
 				//
-			for (int i = getRowCount(dtm) - 1; i >= 0; i--) {
-				//
-				removeRow(dtm, i);
-				//
-			} // for
-				//
+			final int rowCount = getRowCount(dtm);
+			//
+			forEach(map(IntStream.range(0, rowCount), i -> rowCount - i - 1), i -> removeRow(dtm, i));
+			//
 			forEach(entrySet(aliasNotAfterMap), x -> {
 				//
 				addRow(dtm, new Object[] { getKey(x), getValue(x) });
@@ -1747,6 +1747,17 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static void forEach(final IntStream instance, final IntConsumer consumer) {
+		if (instance != null && (Proxy.isProxyClass(getClass(instance)) || consumer != null)) {
+			instance.forEach(consumer);
+		}
+	}
+
+	private static IntStream map(final IntStream instance, final IntUnaryOperator mapper) {
+		return instance != null && (Proxy.isProxyClass(getClass(instance)) || mapper != null) ? instance.map(mapper)
+				: null;
 	}
 
 	private static StringBuilder append(final StringBuilder instance, final char c) {

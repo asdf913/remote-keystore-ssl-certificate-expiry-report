@@ -33,6 +33,8 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntConsumer;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
@@ -101,11 +103,12 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	private static Method METHOD_GET_CLASS, METHOD_TO_STRING, METHOD_GET_NAME, METHOD_MASK, METHOD_IS_SUCCESS,
 			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
 			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY4, METHOD_TEST_AND_APPLY5, METHOD_EVALUATE,
-			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP, METHOD_ADD, METHOD_PROCESS, METHOD_FILTER,
-			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS, METHOD_FORMAT,
-			METHOD_SET_TEXT_J_TEXT_COMPONENT, METHOD_SET_TEXT_J_LABEL, METHOD_GET_TEXT, METHOD_ANY_MATCH,
-			METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER, METHOD_GROUP, METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH,
-			METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY, METHOD_IS_STATIC, METHOD_APPEND_CHAR, METHOD_APPEND_STRING = null;
+			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP_STREAM, METHOD_MAP_INT_STREAM, METHOD_ADD, METHOD_PROCESS,
+			METHOD_FILTER, METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH_ITERABLE,
+			METHOD_FOR_EACH_INT_STREAM, METHOD_GET_ITEMS, METHOD_FORMAT, METHOD_SET_TEXT_J_TEXT_COMPONENT,
+			METHOD_SET_TEXT_J_LABEL, METHOD_GET_TEXT, METHOD_ANY_MATCH, METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER,
+			METHOD_GROUP, METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH, METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY,
+			METHOD_IS_STATIC, METHOD_APPEND_CHAR, METHOD_APPEND_STRING = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -151,7 +154,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_PARSE = clz.getDeclaredMethod("parse", DocumentBuilder.class, File.class)).setAccessible(true);
 		//
-		(METHOD_MAP = clz.getDeclaredMethod("map", Stream.class, Function.class)).setAccessible(true);
+		(METHOD_MAP_STREAM = clz.getDeclaredMethod("map", Stream.class, Function.class)).setAccessible(true);
+		//
+		(METHOD_MAP_INT_STREAM = clz.getDeclaredMethod("map", IntStream.class, IntUnaryOperator.class))
+				.setAccessible(true);
 		//
 		(METHOD_ADD = clz.getDeclaredMethod("add", Collection.class, Object.class)).setAccessible(true);
 		//
@@ -170,7 +176,11 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_TO_CHAR_ARRAY = clz.getDeclaredMethod("toCharArray", String.class)).setAccessible(true);
 		//
-		(METHOD_FOR_EACH = clz.getDeclaredMethod("forEach", Iterable.class, Consumer.class)).setAccessible(true);
+		(METHOD_FOR_EACH_ITERABLE = clz.getDeclaredMethod("forEach", Iterable.class, Consumer.class))
+				.setAccessible(true);
+		//
+		(METHOD_FOR_EACH_INT_STREAM = clz.getDeclaredMethod("forEach", IntStream.class, IntConsumer.class))
+				.setAccessible(true);
 		//
 		(METHOD_GET_ITEMS = clz.getDeclaredMethod("getItems", NodeList.class, XPath.class, DateFormat.class))
 				.setAccessible(true);
@@ -412,6 +422,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			} else if (proxy instanceof Member && Objects.equals(name, "getModifiers")) {
 				//
 				return modifiers;
+				//
+			} else if (proxy instanceof IntStream && Objects.equals(name, "map")) {
+				//
+				return proxy;
 				//
 			} // if
 				//
@@ -719,9 +733,13 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name, "replace"),
 							Arrays.equals(parameterTypes,
 									new Class<?>[] { String.class, Character.TYPE, Character.TYPE }))
-					|| Boolean.logicalAnd(Objects.equals(name, "append"), Boolean.logicalOr(
-							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, String.class }),
-							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, Character.TYPE })))) {
+					|| Boolean.logicalAnd(Objects.equals(name, "append"),
+							Boolean.logicalOr(
+									Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, String.class }),
+									Arrays.equals(parameterTypes,
+											new Class<?>[] { StringBuilder.class, Character.TYPE })))
+					|| Boolean.logicalAnd(Objects.equals(name, "map"), Arrays.equals(parameterTypes,
+							new Class<?>[] { IntStream.class, IntUnaryOperator.class }))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
@@ -982,10 +1000,16 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	@Test
 	void testMap() throws IllegalAccessException, InvocationTargetException {
 		//
-		Assert.assertNull(invoke(METHOD_MAP, null, Stream.empty(), null));
+		Assert.assertNull(invoke(METHOD_MAP_STREAM, null, Stream.empty(), null));
 		//
-		Assert.assertNull(
-				invoke(METHOD_MAP, null, Reflection.newProxy(Stream.class, ObjectUtils.getIfNull(ih, IH::new)), null));
+		Assert.assertNull(invoke(METHOD_MAP_STREAM, null,
+				Reflection.newProxy(Stream.class, ih = ObjectUtils.getIfNull(ih, IH::new)), null));
+		//
+		Assert.assertNull(invoke(METHOD_MAP_INT_STREAM, null, IntStream.empty(), null));
+		//
+		final IntStream intStream = Reflection.newProxy(IntStream.class, ih);
+		//
+		Assert.assertSame(invoke(METHOD_MAP_INT_STREAM, null, intStream, null), intStream);
 		//
 	}
 
@@ -1052,12 +1076,14 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		final Iterable<?> iterable = Collections.emptySet();
 		//
-		Assert.assertNull(invoke(METHOD_FOR_EACH, null, iterable, null));
+		Assert.assertNull(invoke(METHOD_FOR_EACH_ITERABLE, null, iterable, null));
 		//
-		Assert.assertNull(invoke(METHOD_FOR_EACH, null, iterable,
+		Assert.assertNull(invoke(METHOD_FOR_EACH_ITERABLE, null, iterable,
 				Reflection.newProxy(Consumer.class, ih = ObjectUtils.getIfNull(ih, IH::new))));
 		//
-		Assert.assertNull(invoke(METHOD_FOR_EACH, null, Reflection.newProxy(Iterable.class, ih), null));
+		Assert.assertNull(invoke(METHOD_FOR_EACH_ITERABLE, null, Reflection.newProxy(Iterable.class, ih), null));
+		//
+		Assert.assertNull(invoke(METHOD_FOR_EACH_INT_STREAM, null, IntStream.empty(), null));
 		//
 	}
 
