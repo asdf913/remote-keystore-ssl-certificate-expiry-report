@@ -1698,9 +1698,9 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			int maxLength = 0;
 			//
-			for (int i = 0; i < getRowCount(dtm) && dtm != null && dtm.getColumnCount() > 0; i++) {
+			for (int i = 0; i < getRowCount(dtm) && getColumnCount(dtm) > 0; i++) {
 				//
-				maxLength = Math.max(maxLength, StringUtils.length(toString(dtm.getValueAt(i, 0))));
+				maxLength = Math.max(maxLength, StringUtils.length(toString(getValueAt(dtm, i, 0))));
 				//
 			} // for
 				//
@@ -1712,7 +1712,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			DateFormat df = null;
 			//
-			for (int i = 0; i < getRowCount(dtm) && dtm != null; i++) {
+			for (int i = 0; i < getRowCount(dtm); i++) {
 				//
 				if ((sb = ObjectUtils.getIfNull(sb, StringBuilder::new)) == null) {
 					//
@@ -1728,9 +1728,9 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 					//
 				length = StringUtils.length(sb);
 				//
-				for (int j = 0; j < dtm.getColumnCount(); j++) {
+				for (int j = 0; j < getColumnCount(dtm); j++) {
 					//
-					value = dtm.getValueAt(i, j);
+					value = getValueAt(dtm, i, j);
 					//
 					if (length == StringUtils.length(sb)) {
 						//
@@ -1891,6 +1891,14 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 
 	private static int getRowCount(final TableModel instance) {
 		return instance != null ? instance.getRowCount() : 0;
+	}
+
+	private static int getColumnCount(final TableModel instance) {
+		return instance != null ? instance.getColumnCount() : 0;
+	}
+
+	private static Object getValueAt(final TableModel instance, final int rowIndex, final int columnIndex) {
+		return instance != null ? instance.getValueAt(rowIndex, columnIndex) : null;
 	}
 
 	private static void removeRow(final DefaultTableModel instance, final int index) {

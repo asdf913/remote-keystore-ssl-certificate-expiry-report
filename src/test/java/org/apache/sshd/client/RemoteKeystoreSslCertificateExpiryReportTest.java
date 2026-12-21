@@ -212,7 +212,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 
 		private Boolean test, isSuccess, containsKey, add, putAll, anyMatch, put, containsEntry;
 
-		private Integer length, rowCount, modifiers;
+		private Integer length, rowCount, columnCount, modifiers;
 
 		private Node item;
 
@@ -389,10 +389,22 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 				return null;
 				//
-			} else if (proxy instanceof TableModel && Objects.equals(name, "getRowCount")) {
+			} else if (proxy instanceof TableModel) {
 				//
-				return rowCount;
-				//
+				if (Objects.equals(name, "getRowCount")) {
+					//
+					return rowCount;
+					//
+				} else if (Objects.equals(name, "getColumnCount")) {
+					//
+					return columnCount;
+					//
+				} else if (Objects.equals(name, "getValueAt")) {
+					//
+					return null;
+					//
+				} // if
+					//
 			} else if (proxy instanceof Member && Objects.equals(name, "getModifiers")) {
 				//
 				return modifiers;
