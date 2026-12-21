@@ -1671,10 +1671,10 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			if (!GraphicsEnvironment.isHeadless()) {
 				//
 				setText(jtcPrivateKey,
-						testAndGetAsBoolean(!isTestMode(),
-								() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION)
-										? getAbsolutePath(jfc.getSelectedFile())
-										: null);
+						testAndGet(
+								testAndGetAsBoolean(!isTestMode(),
+										() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION),
+								() -> getAbsolutePath(jfc.getSelectedFile())));
 				//
 			} // if
 				//
