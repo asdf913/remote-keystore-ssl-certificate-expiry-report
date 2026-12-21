@@ -1720,12 +1720,8 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 					//
 				} // if
 					//
-				if (StringUtils.isNotEmpty(sb)) {
-					//
-					sb.append(System.lineSeparator());
-					//
-				} // if
-					//
+				testAndAccept(StringUtils::isNotEmpty, sb, x -> append(x, System.lineSeparator()));
+				//
 				length = StringUtils.length(sb);
 				//
 				for (int j = 0; j < getColumnCount(dtm); j++) {
@@ -1734,13 +1730,13 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 					//
 					if (length == StringUtils.length(sb)) {
 						//
-						sb.append(StringUtils.rightPad(toString(value), maxLength));
+						append(sb, StringUtils.rightPad(toString(value), maxLength));
 						//
 					} else {
 						//
 						sb.append(' ');
 						//
-						sb.append(value instanceof Date ? format(
+						append(sb, value instanceof Date ? format(
 								df = ObjectUtils.getIfNull(df, () -> new SimpleDateFormat("yyyy-MM-dd")), (Date) value)
 								: null);
 						///
@@ -1756,6 +1752,35 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static StringBuilder append(final StringBuilder instance, final String string) {
+		//
+		if (instance == null) {
+			//
+			return instance;
+			//
+		} // if
+			//
+		Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(instance))),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field != null && Narcissus.getField(instance, field) == null) {
+			//
+			return instance;
+			//
+		} // if
+			//
+		return (field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(string), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null)) == null || Narcissus.getField(string, field) != null
+						? instance.append(string)
+						: instance;
+		//
 	}
 
 	private static Clipboard getSystemClipboard(final Toolkit instance) {
