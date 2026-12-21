@@ -1714,13 +1714,8 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			for (int i = 0; i < getRowCount(dtm); i++) {
 				//
-				if ((sb = ObjectUtils.getIfNull(sb, StringBuilder::new)) == null) {
-					//
-					continue;
-					//
-				} // if
-					//
-				testAndAccept(StringUtils::isNotEmpty, sb, x -> append(x, System.lineSeparator()));
+				testAndAccept(StringUtils::isNotEmpty, sb = ObjectUtils.getIfNull(sb, StringBuilder::new),
+						x -> append(x, System.lineSeparator()));
 				//
 				length = StringUtils.length(sb);
 				//
@@ -1734,7 +1729,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 						//
 					} else {
 						//
-						sb.append(' ');
+						append(sb, ' ');
 						//
 						append(sb, value instanceof Date ? format(
 								df = ObjectUtils.getIfNull(df, () -> new SimpleDateFormat("yyyy-MM-dd")), (Date) value)
@@ -1752,6 +1747,24 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static StringBuilder append(final StringBuilder instance, final char c) {
+		//
+		if (instance == null) {
+			//
+			return instance;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.append(c) : instance;
+		//
 	}
 
 	private static StringBuilder append(final StringBuilder instance, final String string) {

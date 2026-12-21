@@ -105,7 +105,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH, METHOD_GET_ITEMS, METHOD_FORMAT,
 			METHOD_SET_TEXT_J_TEXT_COMPONENT, METHOD_SET_TEXT_J_LABEL, METHOD_GET_TEXT, METHOD_ANY_MATCH,
 			METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER, METHOD_GROUP, METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH,
-			METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY, METHOD_IS_STATIC, METHOD_APPEND = null;
+			METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY, METHOD_IS_STATIC, METHOD_APPEND_CHAR, METHOD_APPEND_STRING = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -206,7 +206,9 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_IS_STATIC = clz.getDeclaredMethod("isStatic", Member.class)).setAccessible(true);
 		//
-		(METHOD_APPEND = clz.getDeclaredMethod("append", StringBuilder.class, String.class)).setAccessible(true);
+		(METHOD_APPEND_CHAR = clz.getDeclaredMethod("append", StringBuilder.class, Character.TYPE)).setAccessible(true);
+		//
+		(METHOD_APPEND_STRING = clz.getDeclaredMethod("append", StringBuilder.class, String.class)).setAccessible(true);
 		//
 	}
 
@@ -717,8 +719,9 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name, "replace"),
 							Arrays.equals(parameterTypes,
 									new Class<?>[] { String.class, Character.TYPE, Character.TYPE }))
-					|| Boolean.logicalAnd(Objects.equals(name, "append"),
-							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, String.class }))) {
+					|| Boolean.logicalAnd(Objects.equals(name, "append"), Boolean.logicalOr(
+							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, String.class }),
+							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, Character.TYPE })))) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
@@ -1261,9 +1264,11 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		final StringBuilder sb = new StringBuilder();
 		//
-		Assert.assertSame(invoke(METHOD_APPEND, null, sb, Narcissus.allocateInstance(String.class)), sb);
+		Assert.assertSame(invoke(METHOD_APPEND_STRING, null, sb, Narcissus.allocateInstance(String.class)), sb);
 		//
-		Assert.assertSame(invoke(METHOD_APPEND, null, sb, ""), sb);
+		Assert.assertSame(invoke(METHOD_APPEND_STRING, null, sb, ""), sb);
+		//
+		Assert.assertSame(invoke(METHOD_APPEND_CHAR, null, sb, Character.valueOf(' ')), sb);
 		//
 	}
 
