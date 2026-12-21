@@ -1072,6 +1072,14 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		instance.actionPerformed(actionEvent);
 		//
+		// btnCopy
+		//
+		final AbstractButton btnCopy = new JButton();
+		//
+		FieldUtils.writeDeclaredField(instance, "btnCopy", btnCopy, true);
+		//
+		instance.actionPerformed(new ActionEvent(btnCopy, 0, null));
+		//
 	}
 
 	@Test

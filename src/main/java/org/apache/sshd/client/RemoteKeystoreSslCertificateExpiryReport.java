@@ -3,7 +3,10 @@ package org.apache.sshd.client;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.GraphicsEnvironment;
+import java.awt.Toolkit;
 import java.awt.Window;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.ByteArrayInputStream;
@@ -211,7 +214,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 	@Note("Private Key")
 	private AbstractButton btnPrivateKey;
 
-	private AbstractButton btnExecute;
+	private AbstractButton btnExecute, btnCopy;
 
 	private DefaultTableModel dtm = null;
 
@@ -297,7 +300,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 						}
 					});
 			//
-			add(instance, new JScrollPane(jTable));
+			instance.add(new JScrollPane(jTable), wrap);
 			//
 			final TableCellRenderer tcr = jTable.getDefaultRenderer(Object.class);
 			//
@@ -316,6 +319,12 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				return component;
 				//
 			});
+			//
+			add(instance, new JLabel());
+			//
+			add(instance, instance.btnCopy = new JButton("Copy"));
+			//
+			instance.btnCopy.setEnabled(false);
 			//
 			new FailableStream<>(
 					map(filter(
@@ -1634,6 +1643,8 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			Map<String, Date> aliasNotAfterMap = null;
 			//
+			Throwable throwable = null;
+			//
 			try {
 				//
 				aliasNotAfterMap = perform(
@@ -1648,9 +1659,15 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				//
 			} catch (final Exception e) {
 				//
-				error(LOG, getMessage(e), e);
+				error(LOG, getMessage(throwable = e), e);
 				//
 			} // try
+				//
+			if (btnCopy != null) {
+				//
+				btnCopy.setEnabled(throwable == null);
+				//
+			} // if
 				//
 			for (int i = getRowCount(dtm) - 1; i >= 0; i--) {
 				//
@@ -1664,6 +1681,74 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				//
 			});
 			//
+		} else if (Objects.equals(source, btnCopy)) {
+			//
+			int maxLength = 0;
+			//
+			for (int i = 0; i < getRowCount(dtm) && dtm != null && dtm.getColumnCount() > 0; i++) {
+				//
+				maxLength = Math.max(maxLength, StringUtils.length(toString(dtm.getValueAt(i, 0))));
+				//
+			} // for
+				//
+			StringBuilder sb = null;
+			//
+			int length = 0;
+			//
+			Object value = null;
+			//
+			DateFormat df = null;
+			//
+			for (int i = 0; i < getRowCount(dtm) && dtm != null; i++) {
+				//
+				if ((sb = ObjectUtils.getIfNull(sb, StringBuilder::new)) == null) {
+					//
+					continue;
+					//
+				} // if
+					//
+				if (StringUtils.isNotEmpty(sb)) {
+					//
+					sb.append(System.lineSeparator());
+					//
+				} // if
+					//
+				length = StringUtils.length(sb);
+				//
+				for (int j = 0; j < dtm.getColumnCount(); j++) {
+					//
+					value = dtm.getValueAt(i, j);
+					//
+					if (length == StringUtils.length(sb)) {
+						//
+						sb.append(StringUtils.rightPad(toString(value), maxLength));
+						//
+					} else {
+						//
+						sb.append(' ');
+						//
+						sb.append(value instanceof Date ? format(
+								df = ObjectUtils.getIfNull(df, () -> new SimpleDateFormat("yyyy-MM-dd")), (Date) value)
+								: null);
+						///
+					} // if
+						//
+				} // for
+					//
+			} // for
+				//
+			final Toolkit toolkit = Toolkit.getDefaultToolkit();
+			//
+			final Clipboard clipboard = toolkit != null && !GraphicsEnvironment.isHeadless() && !isTestMode()
+					? toolkit.getSystemClipboard()
+					: null;
+			//
+			if (clipboard != null) {
+				//
+				clipboard.setContents(new StringSelection(toString(sb)), null);
+				//
+			} // if
+				//
 		} // if
 			//
 	}
