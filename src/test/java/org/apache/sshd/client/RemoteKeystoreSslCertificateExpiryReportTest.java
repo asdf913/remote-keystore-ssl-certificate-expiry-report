@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
@@ -108,7 +109,7 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			METHOD_FOR_EACH_INT_STREAM, METHOD_GET_ITEMS, METHOD_FORMAT, METHOD_SET_TEXT_J_TEXT_COMPONENT,
 			METHOD_SET_TEXT_J_LABEL, METHOD_GET_TEXT, METHOD_ANY_MATCH, METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER,
 			METHOD_GROUP, METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH, METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY,
-			METHOD_IS_STATIC, METHOD_APPEND_CHAR, METHOD_APPEND_STRING = null;
+			METHOD_IS_STATIC, METHOD_APPEND_CHAR, METHOD_APPEND_STRING, METHOD_TEST_AND_GET_AS_BOOLEAN = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -220,11 +221,14 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_APPEND_STRING = clz.getDeclaredMethod("append", StringBuilder.class, String.class)).setAccessible(true);
 		//
+		(METHOD_TEST_AND_GET_AS_BOOLEAN = clz.getDeclaredMethod("testAndGetAsBoolean", Boolean.TYPE,
+				BooleanSupplier.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean test, isSuccess, containsKey, add, putAll, anyMatch, put, containsEntry;
+		private Boolean test, isSuccess, containsKey, add, putAll, anyMatch, put, containsEntry, getAsBoolean;
 
 		private Integer length, rowCount, columnCount, modifiers;
 
@@ -426,6 +430,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			} else if (proxy instanceof IntStream && Objects.equals(name, "map")) {
 				//
 				return proxy;
+				//
+			} else if (proxy instanceof BooleanSupplier && Objects.equals(name, "getAsBoolean")) {
+				//
+				return getAsBoolean;
 				//
 			} // if
 				//
@@ -1295,6 +1303,20 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		Assert.assertSame(invoke(METHOD_APPEND_STRING, null, sb, ""), sb);
 		//
 		Assert.assertSame(invoke(METHOD_APPEND_CHAR, null, sb, Character.valueOf(' ')), sb);
+		//
+	}
+
+	@Test
+	void testTestAndGetAsBoolean() throws IllegalAccessException, InvocationTargetException {
+		//
+		if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
+			//
+			ih.getAsBoolean = Boolean.FALSE;
+			//
+		} // if
+			//
+		Assert.assertEquals(invoke(METHOD_TEST_AND_GET_AS_BOOLEAN, null, Boolean.TRUE,
+				Reflection.newProxy(BooleanSupplier.class, ih)), ih != null ? ih.getAsBoolean : null);
 		//
 	}
 

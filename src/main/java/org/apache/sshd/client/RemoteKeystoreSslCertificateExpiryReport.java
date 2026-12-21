@@ -57,6 +57,7 @@ import java.util.OptionalInt;
 import java.util.Properties;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
@@ -1670,9 +1671,10 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			if (!GraphicsEnvironment.isHeadless()) {
 				//
 				setText(jtcPrivateKey,
-						!isTestMode() && jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION
-								? getAbsolutePath(jfc.getSelectedFile())
-								: null);
+						testAndGetAsBoolean(!isTestMode(),
+								() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION)
+										? getAbsolutePath(jfc.getSelectedFile())
+										: null);
 				//
 			} // if
 				//
@@ -1765,6 +1767,10 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static boolean testAndGetAsBoolean(final boolean condition, final BooleanSupplier booleanSupplier) {
+		return condition && booleanSupplier != null && booleanSupplier.getAsBoolean();
 	}
 
 	private static void forEach(final IntStream instance, final IntConsumer consumer) {
