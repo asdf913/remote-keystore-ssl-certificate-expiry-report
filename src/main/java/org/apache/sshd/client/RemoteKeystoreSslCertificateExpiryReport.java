@@ -1714,58 +1714,66 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} else if (Objects.equals(source, btnCopy)) {
 			//
-			int maxLength = 0;
-			//
-			for (int i = 0; i < getRowCount(dtm) && getColumnCount(dtm) > 0; i++) {
-				//
-				maxLength = Math.max(maxLength, StringUtils.length(toString(getValueAt(dtm, i, 0))));
-				//
-			} // for
-				//
-			StringBuilder sb = null;
-			//
-			int length = 0;
-			//
-			Object value = null;
-			//
-			DateFormat df = null;
-			//
-			for (int i = 0; i < getRowCount(dtm); i++) {
-				//
-				testAndAccept(StringUtils::isNotEmpty, sb = ObjectUtils.getIfNull(sb, StringBuilder::new),
-						x -> append(x, System.lineSeparator()));
-				//
-				length = StringUtils.length(sb);
-				//
-				for (int j = 0; j < getColumnCount(dtm); j++) {
-					//
-					value = getValueAt(dtm, i, j);
-					//
-					if (length == StringUtils.length(sb)) {
-						//
-						append(sb, StringUtils.rightPad(toString(value), maxLength));
-						//
-					} else {
-						//
-						append(sb, ' ');
-						//
-						append(sb, value instanceof Date ? format(
-								df = ObjectUtils.getIfNull(df, () -> new SimpleDateFormat("yyyy-MM-dd")), (Date) value)
-								: null);
-						///
-					} // if
-						//
-				} // for
-					//
-			} // for
-				//
 			setContents(
 					testAndGet(Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()),
 							() -> getSystemClipboard(Toolkit.getDefaultToolkit())),
-					new StringSelection(toString(sb)), null);
+					new StringSelection(toString(dtm)), null);
 			//
 		} // if
 			//
+	}
+
+	private static String toString(final TableModel tm) {
+		//
+		int maxLength = 0;
+		//
+		for (int i = 0; i < getRowCount(tm) && getColumnCount(tm) > 0; i++) {
+			//
+			maxLength = Math.max(maxLength, StringUtils.length(toString(getValueAt(tm, i, 0))));
+			//
+		} // for
+			//
+		StringBuilder sb = null;
+		//
+		int length = 0;
+		//
+		Object value = null;
+		//
+		DateFormat df = null;
+		//
+		for (int i = 0; i < getRowCount(tm); i++) {
+			//
+			testAndAccept(StringUtils::isNotEmpty, sb = ObjectUtils.getIfNull(sb, StringBuilder::new),
+					x -> append(x, System.lineSeparator()));
+			//
+			length = StringUtils.length(sb);
+			//
+			for (int j = 0; j < getColumnCount(tm); j++) {
+				//
+				value = getValueAt(tm, i, j);
+				//
+				if (length == StringUtils.length(sb)) {
+					//
+					append(sb, StringUtils.rightPad(toString(value), maxLength));
+					//
+				} else {
+					//
+					append(sb, ' ');
+					//
+					append(sb,
+							value instanceof Date
+									? format(df = ObjectUtils.getIfNull(df, () -> new SimpleDateFormat("yyyy-MM-dd")),
+											(Date) value)
+									: value);
+					///
+				} // if
+					//
+			} // for
+				//
+		} // for
+			//
+		return toString(sb);
+		//
 	}
 
 	private static Object getSource(final EventObject instance) {
@@ -1837,6 +1845,24 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				x -> IterableUtils.get(x, 0), null)) == null || Narcissus.getField(string, field) != null
 						? instance.append(string)
 						: instance;
+		//
+	}
+
+	private static StringBuilder append(final StringBuilder instance, final Object object) {
+		//
+		if (instance == null) {
+			//
+			return instance;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.append(object) : instance;
 		//
 	}
 

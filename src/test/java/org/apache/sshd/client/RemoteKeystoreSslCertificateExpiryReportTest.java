@@ -101,16 +101,16 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 
 	private static Class<?> CLASS_ITEM = null;
 
-	private static Method METHOD_GET_CLASS, METHOD_TO_STRING, METHOD_GET_NAME, METHOD_MASK, METHOD_IS_SUCCESS,
-			METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE, METHOD_EXISTS, METHOD_IS_FILE,
-			METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY4, METHOD_TEST_AND_APPLY5, METHOD_EVALUATE,
-			METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP_STREAM, METHOD_MAP_INT_STREAM, METHOD_ADD, METHOD_PROCESS,
-			METHOD_FILTER, METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY, METHOD_FOR_EACH_ITERABLE,
-			METHOD_FOR_EACH_INT_STREAM, METHOD_GET_ITEMS, METHOD_FORMAT, METHOD_SET_TEXT_J_TEXT_COMPONENT,
-			METHOD_SET_TEXT_J_LABEL, METHOD_GET_TEXT, METHOD_ANY_MATCH, METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER,
-			METHOD_GROUP, METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH, METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY,
-			METHOD_IS_STATIC, METHOD_APPEND_CHAR, METHOD_APPEND_STRING, METHOD_TEST_AND_GET_AS_BOOLEAN,
-			METHOD_TEST_AND_RUN = null;
+	private static Method METHOD_GET_CLASS, METHOD_TO_STRING_OBJECT, METHOD_TO_STRING_TABLE_MODEL, METHOD_GET_NAME,
+			METHOD_MASK, METHOD_IS_SUCCESS, METHOD_CAST, METHOD_TO_MAP, METHOD_COLLECT, METHOD_IS_REGULAR_FILE,
+			METHOD_EXISTS, METHOD_IS_FILE, METHOD_TO_PATH, METHOD_GET_PORT, METHOD_TEST_AND_APPLY4,
+			METHOD_TEST_AND_APPLY5, METHOD_EVALUATE, METHOD_CONTAINS_KEY, METHOD_PARSE, METHOD_MAP_STREAM,
+			METHOD_MAP_INT_STREAM, METHOD_ADD, METHOD_PROCESS, METHOD_FILTER, METHOD_GET_COMMAND, METHOD_TO_CHAR_ARRAY,
+			METHOD_FOR_EACH_ITERABLE, METHOD_FOR_EACH_INT_STREAM, METHOD_GET_ITEMS, METHOD_FORMAT,
+			METHOD_SET_TEXT_J_TEXT_COMPONENT, METHOD_SET_TEXT_J_LABEL, METHOD_GET_TEXT, METHOD_ANY_MATCH,
+			METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER, METHOD_GROUP, METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH,
+			METHOD_ADD_ROW, METHOD_REMOVE_ROW, METHOD_CONTAINS_ENTRY, METHOD_IS_STATIC, METHOD_APPEND_CHAR,
+			METHOD_APPEND_STRING, METHOD_TEST_AND_GET_AS_BOOLEAN, METHOD_TEST_AND_RUN = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -119,7 +119,9 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_GET_CLASS = clz.getDeclaredMethod("getClass", Object.class)).setAccessible(true);
 		//
-		(METHOD_TO_STRING = clz.getDeclaredMethod("toString", Object.class)).setAccessible(true);
+		(METHOD_TO_STRING_OBJECT = clz.getDeclaredMethod("toString", Object.class)).setAccessible(true);
+		//
+		(METHOD_TO_STRING_TABLE_MODEL = clz.getDeclaredMethod("toString", TableModel.class)).setAccessible(true);
 		//
 		(METHOD_GET_NAME = clz.getDeclaredMethod("getName", Member.class)).setAccessible(true);
 		//
@@ -212,6 +214,9 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		(METHOD_STARTS_WITH = clz.getDeclaredMethod("startsWith", String.class, String.class)).setAccessible(true);
 		//
 		(METHOD_ADD_ROW = clz.getDeclaredMethod("addRow", DefaultTableModel.class, Object[].class)).setAccessible(true);
+		//
+		(METHOD_REMOVE_ROW = clz.getDeclaredMethod("removeRow", DefaultTableModel.class, Integer.TYPE))
+				.setAccessible(true);
 		//
 		(METHOD_CONTAINS_ENTRY = clz.getDeclaredMethod("containsEntry", Multimap.class, Object.class, Object.class))
 				.setAccessible(true);
@@ -744,11 +749,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 					|| Boolean.logicalAnd(Objects.equals(name, "replace"),
 							Arrays.equals(parameterTypes,
 									new Class<?>[] { String.class, Character.TYPE, Character.TYPE }))
-					|| Boolean.logicalAnd(Objects.equals(name, "append"),
-							Boolean.logicalOr(
-									Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, String.class }),
-									Arrays.equals(parameterTypes,
-											new Class<?>[] { StringBuilder.class, Character.TYPE })))
+					|| Boolean.logicalAnd(Objects.equals(name, "append"), or(
+							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, String.class }),
+							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, Character.TYPE }),
+							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, Object.class })))
 					|| Boolean.logicalAnd(Objects.equals(name, "map"), Arrays.equals(parameterTypes,
 							new Class<?>[] { IntStream.class, IntUnaryOperator.class }))) {
 				//
@@ -762,6 +766,10 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 				//
 		} // for
 			//
+	}
+
+	private static boolean or(final boolean a, final boolean b, final boolean c) {
+		return a || b || c;
 	}
 
 	private static Class<?> getClass(final Object instance) throws Throwable {
@@ -778,9 +786,34 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		}
 	}
 
+	@Test
+	public void testToString() throws Throwable {
+		//
+		final DefaultTableModel dtm = new DefaultTableModel(new Object[] { "", "" }, 0);
+		//
+		addRow(dtm, new Object[] { null, null });
+		//
+		Assert.assertEquals(invoke(METHOD_TO_STRING_TABLE_MODEL, null, dtm), String.join(" ", null, null));
+		//
+		removeRow(dtm, 0);
+		//
+		addRow(dtm, new Object[] { null, new Date(0) });
+		//
+		Assert.assertEquals(invoke(METHOD_TO_STRING_TABLE_MODEL, null, dtm), String.join(" ", null, "1970-01-01"));
+		//
+	}
+
+	private static void removeRow(final DefaultTableModel instance, final int index) throws Throwable {
+		try {
+			invoke(METHOD_REMOVE_ROW, null, instance, index);
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
+	}
+
 	private static String toString(final Object instance) throws Throwable {
 		try {
-			final Object obj = invoke(METHOD_TO_STRING, null, instance);
+			final Object obj = invoke(METHOD_TO_STRING_OBJECT, null, instance);
 			if (obj == null) {
 				return null;
 			} else if (obj instanceof String) {
@@ -1280,10 +1313,18 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 	}
 
 	@Test
-	void testAddRow() throws IllegalAccessException, InvocationTargetException {
+	void testAddRow() throws Throwable {
 		//
-		Assert.assertNull(invoke(METHOD_ADD_ROW, null, new DefaultTableModel(), null));
+		addRow(new DefaultTableModel(), null);
 		//
+	}
+
+	private static void addRow(final DefaultTableModel instance, final Object[] row) throws Throwable {
+		try {
+			invoke(METHOD_ADD_ROW, null, instance, row);
+		} catch (final InvocationTargetException e) {
+			throw e.getTargetException();
+		}
 	}
 
 	@Test
