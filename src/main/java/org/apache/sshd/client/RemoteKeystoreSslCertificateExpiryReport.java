@@ -481,13 +481,23 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
-		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+		Field field = testAndApply(x -> IterableUtils.size(x) == 1,
 				collect(filter(
 						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
 						x -> Objects.equals(getName(x), "appContext")), Collectors.toList()),
 				x -> IterableUtils.get(x, 0), null);
 		//
-		if (field == null || Narcissus.getField(instance, field) != null) {
+		if (field != null && Narcissus.getField(instance, field) == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		if ((field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "model")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null)) == null || Narcissus.getField(instance, field) != null) {
 			//
 			instance.setEnabled(enabled);
 			//
