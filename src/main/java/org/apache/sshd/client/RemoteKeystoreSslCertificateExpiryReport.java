@@ -94,6 +94,7 @@ import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.EnumerationUtils;
 import org.apache.commons.collections4.IterableUtils;
 import org.apache.commons.collections4.MapUtils;
@@ -109,6 +110,7 @@ import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.commons.lang3.stream.Streams.FailableStream;
 import org.apache.commons.lang3.tuple.Pair;
+import org.apache.commons.lang3.tuple.Triple;
 import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.future.ConnectFuture;
 import org.apache.sshd.client.keyverifier.AcceptAllServerKeyVerifier;
@@ -131,6 +133,12 @@ import org.apache.sshd.sftp.client.fs.SftpFileSystem;
 import org.apache.sshd.sftp.client.fs.SftpPath;
 import org.d2ab.function.ObjIntFunction;
 import org.d2ab.function.ObjIntPredicate;
+import org.javatuples.Quartet;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.Label;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
@@ -1742,15 +1750,138 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 					//
 			} // for
 				//
-			final Toolkit toolkit = Toolkit.getDefaultToolkit();
-			//
 			setContents(
-					toolkit != null && !GraphicsEnvironment.isHeadless() && !isTestMode() ? toolkit.getSystemClipboard()
+					!GraphicsEnvironment.isHeadless() && !isTestMode() ? getSystemClipboard(Toolkit.getDefaultToolkit())
 							: null,
 					new StringSelection(toString(sb)), null);
 			//
 		} // if
 			//
+	}
+
+	private static Clipboard getSystemClipboard(final Toolkit instance) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final int api = Opcodes.ASM9;
+		//
+		final List<Entry<Integer, String>> typeInsnList = new ArrayList<>();
+		//
+		final List<Integer> insnList = new ArrayList<>();
+		//
+		final List<Quartet<Integer, String, String, String>> methodInsnList = new ArrayList<>();
+		//
+		final List<Triple<String, String, String>> visitLocalVariableList = new ArrayList<>();
+		//
+		final MethodVisitor mv = new MethodVisitor(api) {
+
+			@Override
+			public void visitInsn(final int opcode) {
+				add(insnList, opcode);
+			}
+
+			@Override
+			public void visitLocalVariable(final String name, final String descriptor, final String signature,
+					final Label start, final Label end, final int index) {
+				add(visitLocalVariableList, Triple.of(name, descriptor, descriptor));
+			}
+
+			@Override
+			public void visitMethodInsn(final int opcode, final String owner, final String name,
+					final String descriptor, boolean isInterface) {
+				add(methodInsnList, Quartet.with(opcode, owner, name, descriptor));
+			}
+
+			@Override
+			public void visitTypeInsn(final int opcode, final String type) {
+				add(typeInsnList, Pair.of(opcode, type));
+			}
+
+		};
+		//
+		final ClassVisitor cv = new ClassVisitor(api) {
+			//
+			@Override
+			public MethodVisitor visitMethod(final int access, final String name, final String descriptor,
+					final String signature, final String[] exceptions) {
+				//
+				return Objects.equals(name, "getSystemClipboard") ? mv
+						: super.visitMethod(access, name, descriptor, signature, exceptions);
+				//
+			}
+			//
+		};
+		//
+		final Class<?> clz = getClass(instance);
+		//
+		try (final InputStream is = getResourceAsStream(clz,
+				String.format("/%1$s.class", replace(getName(clz), '.', '/')))) {
+			//
+			new ClassReader(is).accept(cv, 0);
+			//
+		} catch (final IOException e) {
+			//
+			error(LOG, getMessage(e), e);
+			//
+		} // try
+			//
+		if (CollectionUtils.isEqualCollection(typeInsnList,
+				Collections.singleton(Pair.of(Opcodes.NEW, "java/awt/HeadlessException")))
+				&& CollectionUtils.isEqualCollection(insnList, Arrays.asList(Opcodes.DUP, Opcodes.ATHROW))
+				&& CollectionUtils.isEqualCollection(methodInsnList,
+						Collections.singleton(
+								Quartet.with(Opcodes.INVOKESPECIAL, "java/awt/HeadlessException", "<init>", "()V")))
+				&& CollectionUtils.isEqualCollection(visitLocalVariableList,
+						Collections
+								.singleton(Triple.of("this", "Lsun/awt/HeadlessToolkit;", "Lsun/awt/HeadlessToolkit;")))
+				&& GraphicsEnvironment.isHeadless()) {
+			//
+			return null;
+			//
+		} // if
+			//
+		return instance.getSystemClipboard();
+		//
+	}
+
+	private static InputStream getResourceAsStream(final Class<?> clz, final String name) {
+		//
+		if (clz == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field value = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(stream(FieldUtils.getAllFieldsList(getClass(name))),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return value == null || Narcissus.getField(name, value) != null ? clz.getResourceAsStream(name) : null;
+		//
+	}
+
+	private static String replace(final String instance, final char target, final char replacement) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), VALUE)), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.replace(target, replacement)
+				: instance;
+		//
 	}
 
 	private static void setContents(final Clipboard instance, final Transferable contents, final ClipboardOwner owner) {
