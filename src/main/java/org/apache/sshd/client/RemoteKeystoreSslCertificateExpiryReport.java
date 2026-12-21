@@ -339,7 +339,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			add(instance, instance.btnCopy = new JButton("Copy"));
 			//
-			instance.btnCopy.setEnabled(false);
+			setEnabled(instance.btnCopy, false);
 			//
 			new FailableStream<>(
 					map(filter(
@@ -466,6 +466,28 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			final int maxLength = orElse(max(mapToInt(stream(keySet(aliasNotAfterMap)), StringUtils::length)), 0);
 			//
 			forEach(aliasNotAfterMap, (k, v) -> info(LOG, "{} {}", StringUtils.rightPad(k, maxLength), format(df, v)));
+			//
+		} // if
+			//
+	}
+
+	private static void setEnabled(final AbstractButton instance, final boolean enabled) {
+		//
+		if (instance == null) {
+			//
+			return;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> IterableUtils.size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), "appContext")), Collectors.toList()),
+				x -> IterableUtils.get(x, 0), null);
+		//
+		if (field == null || Narcissus.getField(instance, field) != null) {
+			//
+			instance.setEnabled(enabled);
 			//
 		} // if
 			//
@@ -1678,12 +1700,8 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				//
 			} // try
 				//
-			if (btnCopy != null) {
-				//
-				btnCopy.setEnabled(throwable == null);
-				//
-			} // if
-				//
+			setEnabled(btnCopy, throwable == null);
+			//
 			final int rowCount = getRowCount(dtm);
 			//
 			forEach(map(IntStream.range(0, rowCount), i -> rowCount - i - 1), i -> removeRow(dtm, i));
