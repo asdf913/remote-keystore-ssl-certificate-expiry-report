@@ -214,7 +214,10 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 	@Note("Private Key")
 	private AbstractButton btnPrivateKey;
 
-	private AbstractButton btnExecute, btnCopy;
+	@Note("Execute")
+	private AbstractButton btnExecute;
+
+	private AbstractButton btnCopy;
 
 	private DefaultTableModel dtm = null;
 
