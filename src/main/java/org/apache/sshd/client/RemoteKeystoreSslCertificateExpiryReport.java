@@ -1668,16 +1668,13 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 			final JFileChooser jfc = new JFileChooser(".");
 			//
-			if (!GraphicsEnvironment.isHeadless()) {
-				//
-				setText(jtcPrivateKey,
-						testAndGet(
-								testAndGetAsBoolean(!isTestMode(),
-										() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION),
-								() -> getAbsolutePath(jfc.getSelectedFile())));
-				//
-			} // if
-				//
+			testAndRun(!GraphicsEnvironment.isHeadless(),
+					() -> setText(jtcPrivateKey,
+							testAndGet(
+									testAndGetAsBoolean(!isTestMode(),
+											() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION),
+									() -> getAbsolutePath(jfc.getSelectedFile()))));
+			//
 		} else if (Objects.equals(source, btnExecute)) {
 			//
 			Map<String, Date> aliasNotAfterMap = null;
@@ -1768,6 +1765,12 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static void testAndRun(final boolean condition, final Runnable runnable) {
+		if (condition && runnable != null) {
+			runnable.run();
+		}
 	}
 
 	private static boolean testAndGetAsBoolean(final boolean condition, final BooleanSupplier booleanSupplier) {

@@ -109,7 +109,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			METHOD_FOR_EACH_INT_STREAM, METHOD_GET_ITEMS, METHOD_FORMAT, METHOD_SET_TEXT_J_TEXT_COMPONENT,
 			METHOD_SET_TEXT_J_LABEL, METHOD_GET_TEXT, METHOD_ANY_MATCH, METHOD_ENDS_WITH, METHOD_FIND, METHOD_MATCHER,
 			METHOD_GROUP, METHOD_IS_ASSIGNABLE_FROM, METHOD_STARTS_WITH, METHOD_ADD_ROW, METHOD_CONTAINS_ENTRY,
-			METHOD_IS_STATIC, METHOD_APPEND_CHAR, METHOD_APPEND_STRING, METHOD_TEST_AND_GET_AS_BOOLEAN = null;
+			METHOD_IS_STATIC, METHOD_APPEND_CHAR, METHOD_APPEND_STRING, METHOD_TEST_AND_GET_AS_BOOLEAN,
+			METHOD_TEST_AND_RUN = null;
 
 	@BeforeClass
 	private static void beforeClass() throws Throwable {
@@ -223,6 +224,8 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 		//
 		(METHOD_TEST_AND_GET_AS_BOOLEAN = clz.getDeclaredMethod("testAndGetAsBoolean", Boolean.TYPE,
 				BooleanSupplier.class)).setAccessible(true);
+		//
+		(METHOD_TEST_AND_RUN = clz.getDeclaredMethod("testAndRun", Boolean.TYPE, Runnable.class)).setAccessible(true);
 		//
 	}
 
@@ -1317,6 +1320,13 @@ class RemoteKeystoreSslCertificateExpiryReportTest {
 			//
 		Assert.assertEquals(invoke(METHOD_TEST_AND_GET_AS_BOOLEAN, null, Boolean.TRUE,
 				Reflection.newProxy(BooleanSupplier.class, ih)), ih != null ? ih.getAsBoolean : null);
+		//
+	}
+
+	@Test
+	void testTestAndRun() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertNull(invoke(METHOD_TEST_AND_RUN, null, Boolean.FALSE, null));
 		//
 	}
 
