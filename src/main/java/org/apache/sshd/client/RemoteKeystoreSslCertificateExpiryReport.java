@@ -1750,10 +1750,9 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 					//
 			} // for
 				//
-			setContents(
-					!GraphicsEnvironment.isHeadless() && !isTestMode() ? getSystemClipboard(Toolkit.getDefaultToolkit())
-							: null,
-					new StringSelection(toString(sb)), null);
+			setContents(Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode())
+					? getSystemClipboard(Toolkit.getDefaultToolkit())
+					: null, new StringSelection(toString(sb)), null);
 			//
 		} // if
 			//
