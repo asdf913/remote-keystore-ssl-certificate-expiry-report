@@ -48,6 +48,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Enumeration;
+import java.util.EventObject;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -1662,7 +1663,7 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 	@Override
 	public void actionPerformed(final ActionEvent evt) {
 		//
-		final Object source = evt != null ? evt.getSource() : null;
+		final Object source = getSource(evt);
 		//
 		if (Objects.equals(source, btnPrivateKey)) {
 			//
@@ -1765,6 +1766,10 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 			//
 		} // if
 			//
+	}
+
+	private static Object getSource(final EventObject instance) {
+		return instance != null ? instance.getSource() : null;
 	}
 
 	private static void testAndRun(final boolean condition, final Runnable runnable) {
