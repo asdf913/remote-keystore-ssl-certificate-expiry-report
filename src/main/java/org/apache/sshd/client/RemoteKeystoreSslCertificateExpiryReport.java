@@ -6,7 +6,9 @@ import java.awt.GraphicsEnvironment;
 import java.awt.Toolkit;
 import java.awt.Window;
 import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.ClipboardOwner;
 import java.awt.datatransfer.StringSelection;
+import java.awt.datatransfer.Transferable;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.ByteArrayInputStream;
@@ -1742,18 +1744,19 @@ public class RemoteKeystoreSslCertificateExpiryReport extends JPanel implements 
 				//
 			final Toolkit toolkit = Toolkit.getDefaultToolkit();
 			//
-			final Clipboard clipboard = toolkit != null && !GraphicsEnvironment.isHeadless() && !isTestMode()
-					? toolkit.getSystemClipboard()
-					: null;
+			setContents(
+					toolkit != null && !GraphicsEnvironment.isHeadless() && !isTestMode() ? toolkit.getSystemClipboard()
+							: null,
+					new StringSelection(toString(sb)), null);
 			//
-			if (clipboard != null) {
-				//
-				clipboard.setContents(new StringSelection(toString(sb)), null);
-				//
-			} // if
-				//
 		} // if
 			//
+	}
+
+	private static void setContents(final Clipboard instance, final Transferable contents, final ClipboardOwner owner) {
+		if (instance != null) {
+			instance.setContents(contents, owner);
+		}
 	}
 
 	private static int getRowCount(final TableModel instance) {
